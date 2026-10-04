@@ -3,12 +3,12 @@
     x:Class="Proyecto1.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Proyecto1"
-    Title="Proyecto1">
+    xmlns:views="clr-namespace:Proyecto1.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Route="Login"
+        ContentTemplate="{DataTemplate views:LoginPage}" />
 
 </Shell>
