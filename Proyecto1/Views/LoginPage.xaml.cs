@@ -7,7 +7,7 @@ public partial class LoginPage : ContentPage
         InitializeComponent();
     }
 
-    private async void OnEntrarClicked(object sender, EventArgs e)
+    private async void OnEntrarClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("Principal");
     }

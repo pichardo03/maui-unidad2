@@ -2,11 +2,128 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Proyecto1.Views.PrincipalPage"
-             Title="PrincipalPage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="Inicio"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Encabezado -->
+            <Border Style="{StaticResource Tarjeta}"
+                    BackgroundColor="{StaticResource ColorPrimario}"
+                    Stroke="Transparent"
+                    Padding="24">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Bienvenido 👋"
+                           FontSize="16"
+                           TextColor="#DBEAFE" />
+                    <Label Text="Control de Préstamos"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="Gestiona lo que prestas y a quién"
+                           FontSize="14"
+                           TextColor="#DBEAFE" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Estadísticas -->
+            <Label Text="Resumen" Style="{StaticResource EtiquetaCampo}" FontSize="18" />
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="12">
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="5" FontSize="30" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorPrestado}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Prestados" FontSize="12"
+                               TextColor="{StaticResource ColorTextoSuave}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Tarjeta}" Padding="12">
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="12" FontSize="30" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorDevuelto}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Devueltos" FontSize="12"
+                               TextColor="{StaticResource ColorTextoSuave}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="12">
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="2" FontSize="30" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorAtrasado}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Atrasados" FontSize="12"
+                               TextColor="{StaticResource ColorTextoSuave}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Accesos rápidos -->
+            <Label Text="Accesos rápidos" Style="{StaticResource EtiquetaCampo}" FontSize="18" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12" RowSpacing="12">
+
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Tarjeta}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPrestamosTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="📦" FontSize="32" HorizontalOptions="Center" />
+                        <Label Text="Préstamos" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Tarjeta}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPrestamosTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="⏰" FontSize="32" HorizontalOptions="Center" />
+                        <Label Text="Atrasados" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Tarjeta}">
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="💻" FontSize="32" HorizontalOptions="Center" />
+                        <Label Text="Objetos" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Tarjeta}">
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="👥" FontSize="32" HorizontalOptions="Center" />
+                        <Label Text="Personas" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Botones -->
+            <Button Text="+ Nuevo préstamo"
+                    Style="{StaticResource BotonPrimario}"
+                    Clicked="OnNuevoClicked" />
+
+            <Button Text="Cerrar sesión"
+                    Style="{StaticResource BotonSecundario}"
+                    Clicked="OnSalirClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
 </ContentPage>
