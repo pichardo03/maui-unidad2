@@ -7,9 +7,22 @@ public partial class PrincipalPage : ContentPage
         InitializeComponent();
     }
 
+ 
     private async void OnPrestamosTapped(object? sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("Lista");
+        await Shell.Current.GoToAsync("Lista?tipo=Prestamo");
+    }
+
+  
+    private async void OnIntercambioTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync("Lista?tipo=Intercambio");
+    }
+
+
+    private async void OnObjetosTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync("Formulario");
     }
 
     private async void OnNuevoClicked(object? sender, EventArgs e)

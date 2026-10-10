@@ -58,7 +58,8 @@
                         <Label Text="2" FontSize="30" FontAttributes="Bold"
                                TextColor="{StaticResource ColorAtrasado}"
                                HorizontalOptions="Center" />
-                        <Label Text="Atrasados" FontSize="12"
+
+                        <Label Text="Intercambios" FontSize="12"
                                TextColor="{StaticResource ColorTextoSuave}"
                                HorizontalOptions="Center" />
                     </VerticalStackLayout>
@@ -85,25 +86,38 @@
 
                 <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Tarjeta}">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnPrestamosTapped" />
+                        <TapGestureRecognizer Tapped="OnIntercambioTapped" />
                     </Border.GestureRecognizers>
+
                     <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="⏰" FontSize="32" HorizontalOptions="Center" />
-                        <Label Text="Atrasados" FontAttributes="Bold"
-                               TextColor="{StaticResource ColorTexto}"
-                               HorizontalOptions="Center" />
+                        <Label Text="🔄"
+               FontSize="32"
+               HorizontalOptions="Center" />
+
+                        <Label Text="Intercambio"
+               FontAttributes="Bold"
+               TextColor="{StaticResource ColorTexto}"
+               HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Tarjeta}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnObjetosTapped" />
+                    </Border.GestureRecognizers>
+
                     <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="💻" FontSize="32" HorizontalOptions="Center" />
-                        <Label Text="Objetos" FontAttributes="Bold"
-                               TextColor="{StaticResource ColorTexto}"
-                               HorizontalOptions="Center" />
+                        <Label Text="💻"
+               FontSize="32"
+               HorizontalOptions="Center" />
+
+                        <Label Text="Objetos"
+               FontAttributes="Bold"
+               TextColor="{StaticResource ColorTexto}"
+               HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Border>
-
+                
                 <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Tarjeta}">
                     <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
                         <Label Text="👥" FontSize="32" HorizontalOptions="Center" />

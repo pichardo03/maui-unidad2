@@ -1,12 +1,161 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Proyecto1.Views.FormularioPage"
-             Title="FormularioPage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="Agregar objeto"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="20"
+                             Spacing="20">
+
+            <!-- Título -->
+            <VerticalStackLayout Spacing="4">
+
+                <Label Text="Nuevo objeto"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource ColorTexto}" />
+
+                <Label Text="Agrega la información del objeto"
+                       FontSize="14"
+                       TextColor="{StaticResource ColorTextoSuave}" />
+
+            </VerticalStackLayout>
+
+
+            <!-- FOTO -->
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
+                <VerticalStackLayout Spacing="15">
+
+                    <Label Text="Foto del objeto"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource ColorTexto}" />
+
+                    <!-- Vista previa -->
+                    <Border HeightRequest="180"
+                          BackgroundColor="#F1F5F9"
+                          Stroke="#CBD5E1"
+                          StrokeThickness="1">
+
+                        <Grid>
+
+                            <!-- Imagen seleccionada -->
+                            <Image x:Name="ImagenObjeto"
+                                Aspect="AspectFill"
+                                IsVisible="False" />
+
+                            <!-- Se muestra mientras no exista imagen -->
+                            <VerticalStackLayout x:Name="SinImagen"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="5">
+
+                                <Label Text="📷"
+                                   FontSize="50"
+                                   HorizontalOptions="Center" />
+
+                                <Label Text="Sin imagen"
+                                   TextColor="{StaticResource ColorTextoSuave}"
+                                   HorizontalOptions="Center" />
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                    </Border>
+
+
+                    <!-- Botones de fotografía -->
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10">
+
+                       <Button Grid.Column="0"
+                        Text="📷 Tomar foto"
+                        Style="{StaticResource BotonSecundario}"
+                        Clicked="OnTomarFotoClicked" />
+
+                       <Button Grid.Column="1"
+                         Text="🖼 Galería"
+                         Style="{StaticResource BotonSecundario}"
+                         Clicked="OnGaleriaClicked" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+
+            <!-- INFORMACIÓN -->
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Información"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource ColorTexto}" />
+
+                    <Label Text="Nombre del objeto"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry x:Name="NombreObjeto"
+                           Placeholder="Ej: Laptop Dell" 
+                           TextColor="Black"
+                           PlaceholderColor="Gray"/>
+
+
+                    <Label Text="Descripción"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Editor x:Name="DescripcionObjeto"
+                           Placeholder="Describe el objeto..."
+                           TextColor="Black"
+                           PlaceholderColor="Gray"
+                           HeightRequest="120" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+
+            <!-- Elegir qué hacer con el objeto -->
+            <Label Text="¿Qué quieres hacer con este objeto?"
+                   FontSize="17"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource ColorTexto}" />
+
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="12">
+
+                <!-- PRÉSTAMO -->
+                <Button Grid.Column="0"
+                        Text="📦 Préstamo"
+                        Style="{StaticResource BotonPrimario}"
+                        Clicked="OnPrestamoClicked" />
+
+
+
+                <!-- INTERCAMBIO -->
+                <Button Grid.Column="1"
+                        Text="🔄 Intercambio"
+                        Style="{StaticResource BotonPrimario}"
+                        Clicked="OnIntercambioClicked" />
+
+
+            </Grid>
+
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
 </ContentPage>
