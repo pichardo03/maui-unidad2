@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -126,36 +126,18 @@
             </Border>
 
 
-            <!-- Elegir qué hacer con el objeto -->
-            <Label Text="¿Qué quieres hacer con este objeto?"
-                   FontSize="17"
-                   FontAttributes="Bold"
-                   TextColor="{StaticResource ColorTexto}" />
+            <!-- GUARDAR -->
+            <Button Text="Guardar objeto"
+                    Style="{StaticResource BotonPrimario}"
+                    Clicked="OnGuardarClicked" />
 
-
-            <Grid ColumnDefinitions="*,*"
-                  ColumnSpacing="12">
-
-                <!-- PRÉSTAMO -->
-                <Button Grid.Column="0"
-                        Text="📦 Préstamo"
-                        Style="{StaticResource BotonPrimario}"
-                        Clicked="OnPrestamoClicked" />
-
-
-
-                <!-- INTERCAMBIO -->
-                <Button Grid.Column="1"
-                        Text="🔄 Intercambio"
-                        Style="{StaticResource BotonPrimario}"
-                        Clicked="OnIntercambioClicked" />
-
-
-            </Grid>
-
+            <Label x:Name="ErrorLabel"
+                   IsVisible="False"
+                   TextColor="{StaticResource ColorAtrasado}"
+                   FontAttributes="Bold" />
 
         </VerticalStackLayout>
 
     </ScrollView>
 
-</ContentPage>
+</ContentPage>

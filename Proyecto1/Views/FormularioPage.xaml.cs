@@ -1,10 +1,13 @@
-﻿using Proyecto1.Models;
+using Proyecto1.Models;
 using Proyecto1.Services;
 
 namespace Proyecto1.Views;
 
 public partial class FormularioPage : ContentPage
 {
+    // Ruta de la foto guardada dentro de la app (null si no se eligió foto)
+    private string? rutaImagen;
+
     public FormularioPage()
     {
         InitializeComponent();
@@ -71,94 +74,65 @@ public partial class FormularioPage : ContentPage
     }
 
     // ==========================================
-    // MOSTRAR IMAGEN
+    // MOSTRAR Y GUARDAR LA IMAGEN
     // ==========================================
     private async Task MostrarImagen(FileResult foto)
     {
-        Stream stream = await foto.OpenReadAsync();
+        // Se copia dentro de la carpeta de la app para poder usarla después
+        string destino = Path.Combine(
+            FileSystem.AppDataDirectory,
+            Guid.NewGuid().ToString("N") + Path.GetExtension(foto.FileName));
 
-        ImagenObjeto.Source =
-            ImageSource.FromStream(() => stream);
+        using (Stream origen = await foto.OpenReadAsync())
+        using (FileStream salida = File.OpenWrite(destino))
+        {
+            await origen.CopyToAsync(salida);
+        }
 
+        rutaImagen = destino;
+
+        ImagenObjeto.Source = ImageSource.FromFile(destino);
         ImagenObjeto.IsVisible = true;
         SinImagen.IsVisible = false;
     }
 
     // ==========================================
-    // GUARDAR COMO PRÉSTAMO
+    // GUARDAR OBJETO
     // ==========================================
-    private async void OnPrestamoClicked(object? sender, EventArgs e)
-    {
-        if (!ValidarFormulario())
-            return;
-
-        ObjetoItem nuevoObjeto = new ObjetoItem
-        {
-            Nombre = NombreObjeto.Text,
-            Descripcion = DescripcionObjeto.Text,
-            Tipo = "Prestamo"
-        };
-
-        DatosObjetos.Objetos.Add(nuevoObjeto);
-
-        await DisplayAlertAsync(
-            "Objeto agregado",
-            $"{NombreObjeto.Text} fue agregado a Préstamos.",
-            "Aceptar");
-
-        await Shell.Current.GoToAsync("Lista?tipo=Prestamo");
-    }
-
-    // ==========================================
-    // GUARDAR COMO INTERCAMBIO
-    // ==========================================
-    private async void OnIntercambioClicked(object? sender, EventArgs e)
-    {
-        if (!ValidarFormulario())
-            return;
-
-        ObjetoItem nuevoObjeto = new ObjetoItem
-        {
-            Nombre = NombreObjeto.Text,
-            Descripcion = DescripcionObjeto.Text,
-            Tipo = "Intercambio"
-        };
-
-        DatosObjetos.Objetos.Add(nuevoObjeto);
-
-        await DisplayAlertAsync(
-            "Objeto agregado",
-            $"{NombreObjeto.Text} fue agregado a Intercambios.",
-            "Aceptar");
-
-        await Shell.Current.GoToAsync("Lista?tipo=Intercambio");
-    }
-
-    // ==========================================
-    // VALIDAR FORMULARIO
-    // ==========================================
-    private bool ValidarFormulario()
+    private async void OnGuardarClicked(object? sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(NombreObjeto.Text))
         {
-            DisplayAlertAsync(
-                "Falta información",
-                "Escribe el nombre del objeto.",
-                "Aceptar");
-
-            return false;
+            MostrarError("Escribe el nombre del objeto.");
+            return;
         }
 
         if (string.IsNullOrWhiteSpace(DescripcionObjeto.Text))
         {
-            DisplayAlertAsync(
-                "Falta información",
-                "Escribe una descripción del objeto.",
-                "Aceptar");
-
-            return false;
+            MostrarError("Escribe una descripción del objeto.");
+            return;
         }
 
-        return true;
+        ErrorLabel.IsVisible = false;
+
+        DatosObjetos.Objetos.Add(new ObjetoItem
+        {
+            Nombre = NombreObjeto.Text.Trim(),
+            Descripcion = DescripcionObjeto.Text.Trim(),
+            RutaImagen = rutaImagen
+        });
+
+        await DisplayAlertAsync(
+            "Objeto agregado",
+            $"{NombreObjeto.Text.Trim()} fue guardado correctamente.",
+            "Aceptar");
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        ErrorLabel.Text = mensaje;
+        ErrorLabel.IsVisible = true;
     }
 }

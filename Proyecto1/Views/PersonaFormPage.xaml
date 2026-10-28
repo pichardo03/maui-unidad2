@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proyecto1.Views.PersonaFormPage"
+             Title="Agregar persona"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nueva persona"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource ColorTexto}" />
+                <Label Text="Los campos con * son obligatorios"
+                       FontSize="14"
+                       TextColor="{StaticResource ColorTextoSuave}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Tarjeta}" Padding="20">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Nombre *" Style="{StaticResource EtiquetaCampo}" />
+                    <Entry x:Name="NombreEntry"
+                           Placeholder="Ej: Juan Pérez"
+                           Style="{StaticResource CampoEntry}" />
+
+                    <Label Text="Teléfono *" Style="{StaticResource EtiquetaCampo}" />
+                    <Entry x:Name="TelefonoEntry"
+                           Placeholder="Ej: 809-555-1234"
+                           Keyboard="Telephone"
+                           Style="{StaticResource CampoEntry}" />
+
+                    <Label Text="Correo (opcional)" Style="{StaticResource EtiquetaCampo}" />
+                    <Entry x:Name="CorreoEntry"
+                           Placeholder="Ej: juan@correo.com"
+                           Keyboard="Email"
+                           Style="{StaticResource CampoEntry}" />
+
+                </VerticalStackLayout>
+            </Border>
+
+            <Label x:Name="ErrorLabel"
+                   IsVisible="False"
+                   TextColor="{StaticResource ColorAtrasado}"
+                   FontAttributes="Bold" />
+
+            <Button Text="Guardar persona"
+                    Style="{StaticResource BotonPrimario}"
+                    Clicked="OnGuardarClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

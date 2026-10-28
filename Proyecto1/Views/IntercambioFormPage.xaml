@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proyecto1.Views.IntercambioFormPage"
+             Title="Nuevo intercambio"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nuevo intercambio"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource ColorTexto}" />
+                <Label Text="Todos los campos son obligatorios"
+                       FontSize="14"
+                       TextColor="{StaticResource ColorTextoSuave}" />
+            </VerticalStackLayout>
+
+            <Label x:Name="AvisoLabel"
+                   IsVisible="False"
+                   TextColor="{StaticResource ColorPrestado}"
+                   FontAttributes="Bold" />
+
+            <Border Style="{StaticResource Tarjeta}" Padding="20">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Objeto que entregas *" Style="{StaticResource EtiquetaCampo}" />
+                    <Picker x:Name="ObjetoPicker"
+                            Title="Selecciona un objeto"
+                            TextColor="{StaticResource ColorTexto}"
+                            TitleColor="{StaticResource ColorTextoSuave}" />
+
+                    <Label Text="Objeto que recibes *" Style="{StaticResource EtiquetaCampo}" />
+                    <Entry x:Name="RecibidoEntry"
+                           Placeholder="Ej: Teclado mecánico"
+                           Style="{StaticResource CampoEntry}" />
+
+                    <Label Text="Persona *" Style="{StaticResource EtiquetaCampo}" />
+                    <Picker x:Name="PersonaPicker"
+                            Title="Selecciona una persona"
+                            TextColor="{StaticResource ColorTexto}"
+                            TitleColor="{StaticResource ColorTextoSuave}" />
+
+                    <Label Text="Fecha del intercambio *" Style="{StaticResource EtiquetaCampo}" />
+                    <DatePicker x:Name="FechaPicker"
+                                TextColor="{StaticResource ColorTexto}" />
+
+                </VerticalStackLayout>
+            </Border>
+
+            <Label x:Name="ErrorLabel"
+                   IsVisible="False"
+                   TextColor="{StaticResource ColorAtrasado}"
+                   FontAttributes="Bold" />
+
+            <Button Text="Guardar intercambio"
+                    Style="{StaticResource BotonPrimario}"
+                    Clicked="OnGuardarClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
