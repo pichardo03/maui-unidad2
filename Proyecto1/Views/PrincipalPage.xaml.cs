@@ -34,4 +34,10 @@ public partial class PrincipalPage : ContentPage
     {
         await Shell.Current.GoToAsync("//Login");
     }
+
+    private async void OnPersonasTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync("Personas");
+    }
+
 }

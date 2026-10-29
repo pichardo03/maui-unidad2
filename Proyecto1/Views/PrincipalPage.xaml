@@ -117,15 +117,30 @@
                HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Border>
-                
-                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Tarjeta}">
-                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="👥" FontSize="32" HorizontalOptions="Center" />
-                        <Label Text="Personas" FontAttributes="Bold"
-                               TextColor="{StaticResource ColorTexto}"
-                               HorizontalOptions="Center" />
+
+
+                <Border Grid.Row="1"
+                      Grid.Column="1"
+                      Style="{StaticResource Tarjeta}">
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPersonasTapped" />
+                    </Border.GestureRecognizers>
+
+                    <VerticalStackLayout Spacing="6"
+                         HorizontalOptions="Center">
+
+                        <Label Text="👥"
+               FontSize="32"
+               HorizontalOptions="Center" />
+
+                        <Label Text="Personas"
+               FontAttributes="Bold"
+               TextColor="{StaticResource ColorTexto}"
+               HorizontalOptions="Center" />
+
                     </VerticalStackLayout>
-                </Border>
+            </Border>
             </Grid>
 
             <!-- Botones -->

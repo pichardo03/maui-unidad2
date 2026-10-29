@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proyecto1.Views.PersonasPage"
+             Title="Personas"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Encabezado -->
+            <Border Style="{StaticResource Tarjeta}"
+                    BackgroundColor="{StaticResource ColorPrimario}"
+                    Stroke="Transparent"
+                    Padding="24">
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="👥 Personas"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+
+                    <Label Text="Gestiona las personas relacionadas con tus préstamos e intercambios."
+                           FontSize="14"
+                           TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Buscador -->
+            <Label Text="Buscar personas"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource ColorTexto}" />
+
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="10">
+                <Entry Placeholder="🔍 Buscar por nombre..."
+                       TextColor="Black"
+                       PlaceholderColor="Gray" />
+            </Border>
+
+            <!-- Listado -->
+            <Label Text="Mis contactos"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource ColorTexto}" />
+
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="18">
+
+                <HorizontalStackLayout Spacing="15">
+                    <Label Text="👤"
+                           FontSize="35" />
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Juan Pérez"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+
+                        <Label Text="Préstamo de Laptop"
+                               FontSize="13"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+
+                        <Label Text="Activo"
+                               FontSize="12"
+                               TextColor="Green" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="18">
+
+                <HorizontalStackLayout Spacing="15">
+                    <Label Text="👤"
+                           FontSize="35" />
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="María Rodríguez"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+
+                        <Label Text="Intercambio de Tablet"
+                               FontSize="13"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+
+                        <Label Text="Pendiente"
+                               FontSize="12"
+                               TextColor="Orange" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Botón -->
+            <Button Text="+ Agregar persona"
+                    Style="{StaticResource BotonPrimario}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
