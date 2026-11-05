@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Proyecto1.Models"
+             x:Class="Proyecto1.Views.PrestamosPage"
+             Title="Préstamos"
+             BackgroundColor="{StaticResource ColorFondo}">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="20"
+          RowSpacing="16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="📦 Mis préstamos"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource ColorTexto}" />
+            <Label Text="Objetos que has prestado"
+                   FontSize="14"
+                   TextColor="{StaticResource ColorTextoSuave}" />
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="ListaPrestamos" Grid.Row="1">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource Tarjeta}" Padding="30">
+                    <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Label Text="📦" FontSize="45" HorizontalOptions="Center" />
+                        <Label Text="Todavía no hay préstamos"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Crea uno con el botón de abajo."
+                               FontSize="13"
+                               TextColor="{StaticResource ColorTextoSuave}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Prestamo">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <Grid ColumnDefinitions="50,*" ColumnSpacing="12">
+
+                            <Label Grid.Column="0"
+                                   Text="📦"
+                                   FontSize="35"
+                                   VerticalOptions="Center" />
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="{Binding NombreObjeto}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource ColorTexto}" />
+                                <Label Text="{Binding NombrePersona}"
+                                       FontSize="14"
+                                       TextColor="{StaticResource ColorTextoSuave}" />
+                                <Label Text="{Binding Fechas}"
+                                       FontSize="13"
+                                       TextColor="{StaticResource ColorTextoSuave}" />
+                                <Label Text="{Binding EstadoActual}"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding ColorEstado}" />
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+        <Button Grid.Row="2"
+                Text="+ Nuevo préstamo"
+                Style="{StaticResource BotonPrimario}"
+                Clicked="OnNuevoClicked" />
+
+    </Grid>
+
+</ContentPage>

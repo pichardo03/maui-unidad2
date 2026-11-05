@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Proyecto1.Views.PrincipalPage"
@@ -33,7 +33,7 @@
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="12">
                     <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                        <Label Text="5" FontSize="30" FontAttributes="Bold"
+                        <Label x:Name="ContadorPrestados" Text="0" FontSize="30" FontAttributes="Bold"
                                TextColor="{StaticResource ColorPrestado}"
                                HorizontalOptions="Center" />
                         <Label Text="Prestados" FontSize="12"
@@ -44,7 +44,7 @@
 
                 <Border Grid.Column="1" Style="{StaticResource Tarjeta}" Padding="12">
                     <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                        <Label Text="12" FontSize="30" FontAttributes="Bold"
+                        <Label x:Name="ContadorDevueltos" Text="0" FontSize="30" FontAttributes="Bold"
                                TextColor="{StaticResource ColorDevuelto}"
                                HorizontalOptions="Center" />
                         <Label Text="Devueltos" FontSize="12"
@@ -55,7 +55,7 @@
 
                 <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="12">
                     <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                        <Label Text="2" FontSize="30" FontAttributes="Bold"
+                        <Label x:Name="ContadorIntercambios" Text="0" FontSize="30" FontAttributes="Bold"
                                TextColor="{StaticResource ColorAtrasado}"
                                HorizontalOptions="Center" />
 
@@ -155,4 +155,4 @@
         </VerticalStackLayout>
     </ScrollView>
 
-</ContentPage>
+</ContentPage>

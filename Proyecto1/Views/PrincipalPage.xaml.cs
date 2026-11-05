@@ -1,4 +1,6 @@
-﻿namespace Proyecto1.Views;
+using Proyecto1.Services;
+
+namespace Proyecto1.Views;
 
 public partial class PrincipalPage : ContentPage
 {
@@ -7,32 +9,48 @@ public partial class PrincipalPage : ContentPage
         InitializeComponent();
     }
 
- 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Resumen con los datos reales guardados en memoria
+        ContadorPrestados.Text = DatosObjetos.Prestamos
+            .Count(p => p.EstadoActual == "Prestado").ToString();
+
+        ContadorDevueltos.Text = DatosObjetos.Prestamos
+            .Count(p => p.EstadoActual == "Devuelto").ToString();
+
+        ContadorIntercambios.Text = DatosObjetos.Intercambios.Count.ToString();
+    }
+
     private async void OnPrestamosTapped(object? sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("Lista?tipo=Prestamo");
+        await Shell.Current.GoToAsync("//Prestamos");
     }
 
-  
     private async void OnIntercambioTapped(object? sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("Lista?tipo=Intercambio");
+        await Shell.Current.GoToAsync("//Intercambios");
     }
-
 
     private async void OnObjetosTapped(object? sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("Formulario");
+        await Shell.Current.GoToAsync("//Objetos");
+    }
+
+    private async void OnPersonasTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync("//Personas");
     }
 
     private async void OnNuevoClicked(object? sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("Formulario");
+        await Shell.Current.GoToAsync("PrestamoForm");
     }
 
     private async void OnSalirClicked(object? sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("//Login");
+        await AppShell.CerrarSesionAsync();
     }
 
     private async void OnPersonasTapped(object? sender, TappedEventArgs e)

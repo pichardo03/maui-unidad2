@@ -4,11 +4,42 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:Proyecto1.Views"
-    Shell.FlyoutBehavior="Disabled"
-    Shell.NavBarIsVisible="False">
+    Shell.FlyoutBehavior="Disabled">
 
+    <!-- Login: sin menú lateral y sin barra superior -->
     <ShellContent
         Route="Login"
+        Shell.FlyoutItemIsVisible="False"
+        Shell.NavBarIsVisible="False"
         ContentTemplate="{DataTemplate views:LoginPage}" />
+
+    <!-- Opciones del menú lateral (solo se activa después del login) -->
+    <ShellContent
+        Title="Inicio"
+        Route="Principal"
+        ContentTemplate="{DataTemplate views:PrincipalPage}" />
+
+    <ShellContent
+        Title="Objetos"
+        Route="Objetos"
+        ContentTemplate="{DataTemplate views:ListaPage}" />
+
+    <ShellContent
+        Title="Personas"
+        Route="Personas"
+        ContentTemplate="{DataTemplate views:PersonasPage}" />
+
+    <ShellContent
+        Title="Préstamos"
+        Route="Prestamos"
+        ContentTemplate="{DataTemplate views:PrestamosPage}" />
+
+    <ShellContent
+        Title="Intercambios"
+        Route="Intercambios"
+        ContentTemplate="{DataTemplate views:IntercambiosPage}" />
+
+    <MenuItem Text="Cerrar sesión"
+              Clicked="OnCerrarSesionClicked" />
 
 </Shell>

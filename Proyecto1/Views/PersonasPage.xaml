@@ -2,6 +2,7 @@
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Proyecto1.Models"
              x:Class="Proyecto1.Views.PersonasPage"
              Title="Personas"
              BackgroundColor="{StaticResource ColorFondo}">
@@ -16,15 +17,15 @@
                     Padding="24">
 
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="👥 Personas"
-                           FontSize="26"
-                           FontAttributes="Bold"
+            <Label Text="👥 Personas"
+                   FontSize="26"
+                   FontAttributes="Bold"
                            TextColor="White" />
 
                     <Label Text="Gestiona las personas relacionadas con tus préstamos e intercambios."
-                           FontSize="14"
+                   FontSize="14"
                            TextColor="White" />
-                </VerticalStackLayout>
+        </VerticalStackLayout>
             </Border>
 
             <!-- Buscador -->
@@ -42,8 +43,8 @@
 
             <!-- Listado -->
             <Label Text="Mis contactos"
-                   FontSize="18"
-                   FontAttributes="Bold"
+                               FontSize="18"
+                               FontAttributes="Bold"
                    TextColor="{StaticResource ColorTexto}" />
 
             <Border Style="{StaticResource Tarjeta}"
@@ -68,7 +69,8 @@
                                TextColor="Green" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
-            </Border>
+                </Border>
+            </CollectionView.EmptyView>
 
             <Border Style="{StaticResource Tarjeta}"
                     Padding="18">
@@ -79,20 +81,24 @@
 
                     <VerticalStackLayout Spacing="4">
                         <Label Text="María Rodríguez"
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource ColorTexto}" />
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource ColorTexto}" />
 
                         <Label Text="Intercambio de Tablet"
                                FontSize="13"
-                               TextColor="{StaticResource ColorTextoSuave}" />
+                                       TextColor="{StaticResource ColorTextoSuave}" />
 
                         <Label Text="Pendiente"
                                FontSize="12"
                                TextColor="Orange" />
-                    </VerticalStackLayout>
+                            </VerticalStackLayout>
                 </HorizontalStackLayout>
-            </Border>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
 
             <!-- Botón -->
             <Button Text="+ Agregar persona"
