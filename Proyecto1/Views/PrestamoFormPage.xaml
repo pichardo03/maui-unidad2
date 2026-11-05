@@ -9,55 +9,92 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="20">
 
+            <!-- ENCABEZADO -->
             <VerticalStackLayout Spacing="4">
+
                 <Label Text="Nuevo préstamo"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
+
                 <Label Text="Todos los campos son obligatorios"
                        FontSize="14"
                        TextColor="{StaticResource ColorTextoSuave}" />
+
             </VerticalStackLayout>
 
-            <Label x:Name="AvisoLabel"
-                   IsVisible="False"
+            <!-- AVISO INFORMATIVO -->
+            <Label Text="{Binding Aviso}"
+                   IsVisible="{Binding TieneAviso}"
                    TextColor="{StaticResource ColorPrestado}"
                    FontAttributes="Bold" />
 
-            <Border Style="{StaticResource Tarjeta}" Padding="20">
+            <!-- FORMULARIO -->
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
                 <VerticalStackLayout Spacing="12">
 
-                    <Label Text="Objeto *" Style="{StaticResource EtiquetaCampo}" />
-                    <Picker x:Name="ObjetoPicker"
-                            Title="Selecciona un objeto"
+                    <!-- OBJETO -->
+                    <Label Text="Objeto *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Picker Title="Selecciona un objeto"
+                            ItemsSource="{Binding ObjetosDisponibles}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding ObjetoSeleccionado, Mode=TwoWay}"
                             TextColor="{StaticResource ColorTexto}"
                             TitleColor="{StaticResource ColorTextoSuave}" />
 
-                    <Label Text="Persona *" Style="{StaticResource EtiquetaCampo}" />
-                    <Picker x:Name="PersonaPicker"
-                            Title="Selecciona una persona"
+                    <Label Text="{Binding ErrorObjeto}"
+                           TextColor="Red"
+                           FontSize="12" />
+
+                    <!-- PERSONA -->
+                    <Label Text="Persona *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Picker Title="Selecciona una persona"
+                            ItemsSource="{Binding PersonasDisponibles}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding PersonaSeleccionada, Mode=TwoWay}"
                             TextColor="{StaticResource ColorTexto}"
                             TitleColor="{StaticResource ColorTextoSuave}" />
 
-                    <Label Text="Fecha del préstamo *" Style="{StaticResource EtiquetaCampo}" />
-                    <DatePicker x:Name="FechaPrestamoPicker"
+                    <Label Text="{Binding ErrorPersona}"
+                           TextColor="Red"
+                           FontSize="12" />
+
+                    <!-- FECHA DEL PRÉSTAMO -->
+                    <Label Text="Fecha del préstamo *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <DatePicker Date="{Binding FechaPrestamo, Mode=TwoWay}"
                                 TextColor="{StaticResource ColorTexto}" />
 
-                    <Label Text="Fecha límite de devolución *" Style="{StaticResource EtiquetaCampo}" />
-                    <DatePicker x:Name="FechaLimitePicker"
+                    <Label Text="{Binding ErrorFechaPrestamo}"
+                           TextColor="Red"
+                           FontSize="12" />
+
+                    <!-- FECHA LÍMITE -->
+                    <Label Text="Fecha límite de devolución *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <DatePicker Date="{Binding FechaLimite, Mode=TwoWay}"
                                 TextColor="{StaticResource ColorTexto}" />
+
+                    <Label Text="{Binding ErrorFechaLimite}"
+                           TextColor="Red"
+                           FontSize="12" />
 
                 </VerticalStackLayout>
+
             </Border>
 
-            <Label x:Name="ErrorLabel"
-                   IsVisible="False"
-                   TextColor="{StaticResource ColorAtrasado}"
-                   FontAttributes="Bold" />
-
+            <!-- BOTÓN GUARDAR -->
             <Button Text="Guardar préstamo"
                     Style="{StaticResource BotonPrimario}"
-                    Clicked="OnGuardarClicked" />
+                    Command="{Binding GuardarPrestamoCommand}" />
 
         </VerticalStackLayout>
     </ScrollView>

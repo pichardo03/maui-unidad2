@@ -1,85 +1,52 @@
-using Proyecto1.Models;
-using Proyecto1.Services;
+
+using Proyecto1.ViewModels;
 
 namespace Proyecto1.Views;
 
 public partial class IntercambioFormPage : ContentPage
 {
+    private readonly IntercambioFormViewModel viewModel;
+
     public IntercambioFormPage()
     {
         InitializeComponent();
 
-        ObjetoPicker.ItemDisplayBinding = new Binding("Nombre");
-        PersonaPicker.ItemDisplayBinding = new Binding("Nombre");
+        // CREAR Y CONECTAR VIEWMODEL
+        viewModel = new IntercambioFormViewModel();
 
-        ObjetoPicker.ItemsSource = DatosObjetos.Objetos;
-        PersonaPicker.ItemsSource = DatosObjetos.Personas;
-
-        FechaPicker.Date = DateTime.Today;
+        BindingContext = viewModel;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        if (DatosObjetos.Objetos.Count == 0 || DatosObjetos.Personas.Count == 0)
-        {
-            AvisoLabel.Text =
-                "Para crear un intercambio necesitas tener al menos un objeto y una persona registrados.";
-            AvisoLabel.IsVisible = true;
-        }
-        else
-        {
-            AvisoLabel.IsVisible = false;
-        }
+        // ACTUALIZAR LISTAS Y AVISOS
+        viewModel.ActualizarDatos();
+
+        // ESCUCHAR GUARDADO EXITOSO
+        viewModel.IntercambioGuardado -= OnIntercambioGuardado;
+        viewModel.IntercambioGuardado += OnIntercambioGuardado;
     }
 
-    private async void OnGuardarClicked(object? sender, EventArgs e)
+    private async void OnIntercambioGuardado(
+        object? sender, string mensaje)
     {
-        ObjetoItem? objeto = ObjetoPicker.SelectedItem as ObjetoItem;
-        Persona? persona = PersonaPicker.SelectedItem as Persona;
-        string recibido = RecibidoEntry.Text?.Trim() ?? "";
-        DateTime fecha = (DateTime?)FechaPicker.Date ?? DateTime.Today;
-
-        if (objeto == null)
-        {
-            MostrarError("Selecciona el objeto que vas a entregar.");
-            return;
-        }
-
-        if (recibido.Length == 0)
-        {
-            MostrarError("Escribe el objeto que vas a recibir.");
-            return;
-        }
-
-        if (persona == null)
-        {
-            MostrarError("Selecciona la persona con quien intercambias.");
-            return;
-        }
-
-        ErrorLabel.IsVisible = false;
-
-        DatosObjetos.Intercambios.Add(new Intercambio
-        {
-            ObjetoOfrecido = objeto,
-            ObjetoRecibido = recibido,
-            Persona = persona,
-            Fecha = fecha
-        });
-
+        // MOSTRAR ALERTA DE ÉXITO
         await DisplayAlertAsync(
             "Intercambio creado",
-            $"{objeto.Nombre} por {recibido}, con {persona.Nombre}.",
+            mensaje,
             "Aceptar");
 
+        // REGRESAR AL LISTADO
         await Shell.Current.GoToAsync("..");
     }
 
-    private void MostrarError(string mensaje)
+    protected override void OnDisappearing()
     {
-        ErrorLabel.Text = mensaje;
-        ErrorLabel.IsVisible = true;
+        base.OnDisappearing();
+
+        // EVITAR EVENTOS DUPLICADOS
+        viewModel.IntercambioGuardado -= OnIntercambioGuardado;
     }
 }

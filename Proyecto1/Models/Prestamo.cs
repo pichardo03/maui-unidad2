@@ -9,7 +9,7 @@ public class Prestamo
     public DateTime FechaPrestamo { get; set; } = DateTime.Today;
     public DateTime FechaLimite { get; set; } = DateTime.Today.AddDays(7);
 
-    // Prestado / Devuelto (Atrasado se calcula con la fecha límite)
+
     public string Estado { get; set; } = "Prestado";
 
     public string EstadoActual =>

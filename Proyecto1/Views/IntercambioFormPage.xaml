@@ -2,63 +2,101 @@
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Proyecto1.ViewModels"
              x:Class="Proyecto1.Views.IntercambioFormPage"
+             x:DataType="vm:IntercambioFormViewModel"
              Title="Nuevo intercambio"
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="20">
 
+            <!-- ENCABEZADO -->
             <VerticalStackLayout Spacing="4">
+
                 <Label Text="Nuevo intercambio"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
+
                 <Label Text="Todos los campos son obligatorios"
                        FontSize="14"
                        TextColor="{StaticResource ColorTextoSuave}" />
+
             </VerticalStackLayout>
 
-            <Label x:Name="AvisoLabel"
-                   IsVisible="False"
+            <!-- AVISO -->
+            <Label Text="{Binding Aviso}"
+                   IsVisible="{Binding TieneAviso}"
                    TextColor="{StaticResource ColorPrestado}"
                    FontAttributes="Bold" />
 
-            <Border Style="{StaticResource Tarjeta}" Padding="20">
+            <!-- FORMULARIO -->
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
                 <VerticalStackLayout Spacing="12">
 
-                    <Label Text="Objeto que entregas *" Style="{StaticResource EtiquetaCampo}" />
-                    <Picker x:Name="ObjetoPicker"
-                            Title="Selecciona un objeto"
+                    <!-- OBJETO QUE ENTREGAS -->
+                    <Label Text="Objeto que entregas *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Picker Title="Selecciona un objeto"
+                            ItemsSource="{Binding ObjetosDisponibles}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding ObjetoSeleccionado, Mode=TwoWay}"
                             TextColor="{StaticResource ColorTexto}"
                             TitleColor="{StaticResource ColorTextoSuave}" />
 
-                    <Label Text="Objeto que recibes *" Style="{StaticResource EtiquetaCampo}" />
-                    <Entry x:Name="RecibidoEntry"
-                           Placeholder="Ej: Teclado mecánico"
+                    <Label Text="{Binding ErrorObjeto}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- OBJETO QUE RECIBES -->
+                    <Label Text="Objeto que recibes *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: Teclado mecánico"
+                           Text="{Binding ObjetoRecibido, Mode=TwoWay}"
                            Style="{StaticResource CampoEntry}" />
 
-                    <Label Text="Persona *" Style="{StaticResource EtiquetaCampo}" />
-                    <Picker x:Name="PersonaPicker"
-                            Title="Selecciona una persona"
+                    <Label Text="{Binding ErrorObjetoRecibido}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- PERSONA -->
+                    <Label Text="Persona *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Picker Title="Selecciona una persona"
+                            ItemsSource="{Binding PersonasDisponibles}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding PersonaSeleccionada, Mode=TwoWay}"
                             TextColor="{StaticResource ColorTexto}"
                             TitleColor="{StaticResource ColorTextoSuave}" />
 
-                    <Label Text="Fecha del intercambio *" Style="{StaticResource EtiquetaCampo}" />
-                    <DatePicker x:Name="FechaPicker"
+                    <Label Text="{Binding ErrorPersona}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- FECHA -->
+                    <Label Text="Fecha del intercambio *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <DatePicker Date="{Binding FechaIntercambio, Mode=TwoWay}"
                                 TextColor="{StaticResource ColorTexto}" />
+
+                    <Label Text="{Binding ErrorFecha}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
 
                 </VerticalStackLayout>
             </Border>
 
-            <Label x:Name="ErrorLabel"
-                   IsVisible="False"
-                   TextColor="{StaticResource ColorAtrasado}"
-                   FontAttributes="Bold" />
-
+            <!-- BOTÓN GUARDAR -->
             <Button Text="Guardar intercambio"
                     Style="{StaticResource BotonPrimario}"
-                    Clicked="OnGuardarClicked" />
+                    Command="{Binding GuardarIntercambioCommand}" />
 
         </VerticalStackLayout>
     </ScrollView>

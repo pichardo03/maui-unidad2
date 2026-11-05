@@ -6,14 +6,13 @@
     xmlns:views="clr-namespace:Proyecto1.Views"
     Shell.FlyoutBehavior="Disabled">
 
-    <!-- Login: sin menú lateral y sin barra superior -->
+
     <ShellContent
         Route="Login"
         Shell.FlyoutItemIsVisible="False"
         Shell.NavBarIsVisible="False"
         ContentTemplate="{DataTemplate views:LoginPage}" />
 
-    <!-- Opciones del menú lateral (solo se activa después del login) -->
     <ShellContent
         Title="Inicio"
         Route="Principal"

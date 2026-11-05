@@ -2,54 +2,81 @@
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Proyecto1.ViewModels"
              x:Class="Proyecto1.Views.PersonaFormPage"
+             x:DataType="vm:PersonaFormViewModel"
              Title="Agregar persona"
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="20">
 
+            <!-- ENCABEZADO -->
             <VerticalStackLayout Spacing="4">
+
                 <Label Text="Nueva persona"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
+
                 <Label Text="Los campos con * son obligatorios"
                        FontSize="14"
                        TextColor="{StaticResource ColorTextoSuave}" />
+
             </VerticalStackLayout>
 
-            <Border Style="{StaticResource Tarjeta}" Padding="20">
+            <!-- FORMULARIO -->
+            <Border Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
                 <VerticalStackLayout Spacing="12">
 
-                    <Label Text="Nombre *" Style="{StaticResource EtiquetaCampo}" />
-                    <Entry x:Name="NombreEntry"
-                           Placeholder="Ej: Juan Pérez"
+                    <!-- NOMBRE -->
+                    <Label Text="Nombre *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: Juan Pérez"
+                           Text="{Binding Nombre, Mode=TwoWay}"
                            Style="{StaticResource CampoEntry}" />
 
-                    <Label Text="Teléfono *" Style="{StaticResource EtiquetaCampo}" />
-                    <Entry x:Name="TelefonoEntry"
-                           Placeholder="Ej: 809-555-1234"
+                    <Label Text="{Binding ErrorNombre}"
+                           TextColor="Red"
+                           FontSize="12" />
+
+                    <!-- TELÉFONO -->
+                    <Label Text="Teléfono *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: 809-555-1234"
+                           Text="{Binding Telefono, Mode=TwoWay}"
                            Keyboard="Telephone"
                            Style="{StaticResource CampoEntry}" />
 
-                    <Label Text="Correo (opcional)" Style="{StaticResource EtiquetaCampo}" />
-                    <Entry x:Name="CorreoEntry"
-                           Placeholder="Ej: juan@correo.com"
+                    <Label Text="{Binding ErrorTelefono}"
+                           TextColor="Red"
+                           FontSize="12" />
+
+                    <!-- CORREO -->
+                    <Label Text="Correo (opcional)"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: juan@correo.com"
+                           Text="{Binding Correo, Mode=TwoWay}"
                            Keyboard="Email"
                            Style="{StaticResource CampoEntry}" />
 
+                    <Label Text="{Binding ErrorCorreo}"
+                           TextColor="Red"
+                           FontSize="12" />
+
                 </VerticalStackLayout>
+
             </Border>
 
-            <Label x:Name="ErrorLabel"
-                   IsVisible="False"
-                   TextColor="{StaticResource ColorAtrasado}"
-                   FontAttributes="Bold" />
-
+            <!-- GUARDAR -->
             <Button Text="Guardar persona"
                     Style="{StaticResource BotonPrimario}"
-                    Clicked="OnGuardarClicked" />
+                    Command="{Binding GuardarPersonaCommand}" />
 
         </VerticalStackLayout>
     </ScrollView>

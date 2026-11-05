@@ -1,88 +1,52 @@
-using Proyecto1.Models;
-using Proyecto1.Services;
+
+using Proyecto1.ViewModels;
 
 namespace Proyecto1.Views;
 
 public partial class PrestamoFormPage : ContentPage
 {
+    private readonly PrestamoFormViewModel viewModel;
+
     public PrestamoFormPage()
     {
         InitializeComponent();
 
-        ObjetoPicker.ItemDisplayBinding = new Binding("Nombre");
-        PersonaPicker.ItemDisplayBinding = new Binding("Nombre");
+        // CONECTAR EL VIEWMODEL
+        viewModel = new PrestamoFormViewModel();
 
-        ObjetoPicker.ItemsSource = DatosObjetos.Objetos;
-        PersonaPicker.ItemsSource = DatosObjetos.Personas;
-
-        FechaPrestamoPicker.Date = DateTime.Today;
-        FechaLimitePicker.Date = DateTime.Today.AddDays(7);
+        BindingContext = viewModel;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        if (DatosObjetos.Objetos.Count == 0 || DatosObjetos.Personas.Count == 0)
-        {
-            AvisoLabel.Text =
-                "Para crear un préstamo necesitas tener al menos un objeto y una persona registrados.";
-            AvisoLabel.IsVisible = true;
-        }
-        else
-        {
-            AvisoLabel.IsVisible = false;
-        }
+        // ACTUALIZAR OBJETOS Y PERSONAS
+        viewModel.ActualizarDatos();
+
+        // ESCUCHAR EL GUARDADO EXITOSO
+        viewModel.PrestamoGuardado -= OnPrestamoGuardado;
+        viewModel.PrestamoGuardado += OnPrestamoGuardado;
     }
 
-    private async void OnGuardarClicked(object? sender, EventArgs e)
+    private async void OnPrestamoGuardado(
+        object? sender, string mensaje)
     {
-        ObjetoItem? objeto = ObjetoPicker.SelectedItem as ObjetoItem;
-        Persona? persona = PersonaPicker.SelectedItem as Persona;
-
-        DateTime fechaPrestamo = (DateTime?)FechaPrestamoPicker.Date ?? DateTime.Today;
-        DateTime fechaLimite = (DateTime?)FechaLimitePicker.Date ?? DateTime.Today;
-
-        if (objeto == null)
-        {
-            MostrarError("Selecciona el objeto que vas a prestar.");
-            return;
-        }
-
-        if (persona == null)
-        {
-            MostrarError("Selecciona la persona a quien le prestas el objeto.");
-            return;
-        }
-
-        if (fechaLimite.Date < fechaPrestamo.Date)
-        {
-            MostrarError("La fecha límite no puede ser anterior a la fecha del préstamo.");
-            return;
-        }
-
-        ErrorLabel.IsVisible = false;
-
-        DatosObjetos.Prestamos.Add(new Prestamo
-        {
-            Objeto = objeto,
-            Persona = persona,
-            FechaPrestamo = fechaPrestamo,
-            FechaLimite = fechaLimite,
-            Estado = "Prestado"
-        });
-
+        // MOSTRAR ALERTA DE ÉXITO
         await DisplayAlertAsync(
             "Préstamo creado",
-            $"{objeto.Nombre} fue prestado a {persona.Nombre}.",
+            mensaje,
             "Aceptar");
 
+        // REGRESAR AL LISTADO
         await Shell.Current.GoToAsync("..");
     }
 
-    private void MostrarError(string mensaje)
+    protected override void OnDisappearing()
     {
-        ErrorLabel.Text = mensaje;
-        ErrorLabel.IsVisible = true;
+        base.OnDisappearing();
+
+        // EVITAR EVENTOS DUPLICADOS
+        viewModel.PrestamoGuardado -= OnPrestamoGuardado;
     }
 }

@@ -1,48 +1,28 @@
-using Proyecto1.Models;
-using Proyecto1.Services;
+
+using Proyecto1.ViewModels;
 
 namespace Proyecto1.Views;
 
 public partial class PersonaFormPage : ContentPage
 {
+    private readonly PersonaFormViewModel viewModel;
+
     public PersonaFormPage()
     {
         InitializeComponent();
+
+        // CREAR Y CONECTAR EL VIEWMODEL
+        viewModel = new PersonaFormViewModel();
+        BindingContext = viewModel;
+
+        // ESCUCHAR CUANDO SE GUARDA UNA PERSONA
+        viewModel.PersonaGuardada += OnPersonaGuardada;
     }
 
-    private async void OnGuardarClicked(object? sender, EventArgs e)
+    // MOSTRAR CONFIRMACIÓN Y REGRESAR AL LISTADO
+    private async void OnPersonaGuardada(
+        object? sender, string nombre)
     {
-        string nombre = NombreEntry.Text?.Trim() ?? "";
-        string telefono = TelefonoEntry.Text?.Trim() ?? "";
-        string correo = CorreoEntry.Text?.Trim() ?? "";
-
-        if (nombre.Length == 0)
-        {
-            MostrarError("Escribe el nombre de la persona.");
-            return;
-        }
-
-        if (telefono.Length == 0)
-        {
-            MostrarError("Escribe el teléfono de la persona.");
-            return;
-        }
-
-        if (correo.Length > 0 && !correo.Contains('@'))
-        {
-            MostrarError("El correo no es válido.");
-            return;
-        }
-
-        ErrorLabel.IsVisible = false;
-
-        DatosObjetos.Personas.Add(new Persona
-        {
-            Nombre = nombre,
-            Telefono = telefono,
-            Correo = correo
-        });
-
         await DisplayAlertAsync(
             "Persona agregada",
             $"{nombre} fue guardada correctamente.",
@@ -51,9 +31,10 @@ public partial class PersonaFormPage : ContentPage
         await Shell.Current.GoToAsync("..");
     }
 
-    private void MostrarError(string mensaje)
+    protected override void OnDisappearing()
     {
-        ErrorLabel.Text = mensaje;
-        ErrorLabel.IsVisible = true;
+        base.OnDisappearing();
+
+        viewModel.PersonaGuardada -= OnPersonaGuardada;
     }
 }
