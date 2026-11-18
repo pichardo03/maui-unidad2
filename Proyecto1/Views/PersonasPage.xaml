@@ -8,27 +8,32 @@
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="20">
 
-            <!-- Encabezado -->
+        <VerticalStackLayout Padding="20"
+                             Spacing="20">
+
+            <!-- ENCABEZADO -->
             <Border Style="{StaticResource Tarjeta}"
                     BackgroundColor="{StaticResource ColorPrimario}"
                     Stroke="Transparent"
                     Padding="24">
 
                 <VerticalStackLayout Spacing="8">
-            <Label Text="👥 Personas"
-                   FontSize="26"
-                   FontAttributes="Bold"
+
+                    <Label Text="👥 Personas"
+                           FontSize="26"
+                           FontAttributes="Bold"
                            TextColor="White" />
 
                     <Label Text="Gestiona las personas relacionadas con tus préstamos e intercambios."
-                   FontSize="14"
+                           FontSize="14"
                            TextColor="White" />
-        </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
             </Border>
 
-            <!-- Buscador -->
+            <!-- BUSCADOR -->
             <Label Text="Buscar personas"
                    FontSize="18"
                    FontAttributes="Bold"
@@ -36,75 +41,93 @@
 
             <Border Style="{StaticResource Tarjeta}"
                     Padding="10">
-                <Entry Placeholder="🔍 Buscar por nombre..."
+
+                <Entry x:Name="BuscarPersona"
+                       Placeholder="🔍 Buscar por nombre..."
                        TextColor="Black"
                        PlaceholderColor="Gray" />
+
             </Border>
 
-            <!-- Listado -->
+            <!-- LISTADO -->
             <Label Text="Mis contactos"
-                               FontSize="18"
-                               FontAttributes="Bold"
+                   FontSize="18"
+                   FontAttributes="Bold"
                    TextColor="{StaticResource ColorTexto}" />
 
-            <Border Style="{StaticResource Tarjeta}"
-                    Padding="18">
+            <CollectionView x:Name="ListaPersonas"
+                            SelectionMode="None"
+                            HeightRequest="400">
 
-                <HorizontalStackLayout Spacing="15">
-                    <Label Text="👤"
-                           FontSize="35" />
+                <!-- CUANDO NO HAY PERSONAS -->
+                <CollectionView.EmptyView>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Juan Pérez"
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource ColorTexto}" />
+                    <VerticalStackLayout Padding="20"
+                                         Spacing="10">
 
-                        <Label Text="Préstamo de Laptop"
-                               FontSize="13"
+                        <Label Text="👥"
+                               FontSize="45"
+                               HorizontalOptions="Center" />
+
+                        <Label Text="No hay personas registradas."
+                               FontSize="15"
+                               HorizontalOptions="Center"
                                TextColor="{StaticResource ColorTextoSuave}" />
 
-                        <Label Text="Activo"
-                               FontSize="12"
-                               TextColor="Green" />
                     </VerticalStackLayout>
-                </HorizontalStackLayout>
-                </Border>
-            </CollectionView.EmptyView>
 
-            <Border Style="{StaticResource Tarjeta}"
-                    Padding="18">
+                </CollectionView.EmptyView>
 
-                <HorizontalStackLayout Spacing="15">
-                    <Label Text="👤"
-                           FontSize="35" />
+                <!-- PERSONAS REGISTRADAS -->
+                <CollectionView.ItemTemplate>
 
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="María Rodríguez"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource ColorTexto}" />
+                    <DataTemplate x:DataType="models:Persona">
 
-                        <Label Text="Intercambio de Tablet"
-                               FontSize="13"
-                                       TextColor="{StaticResource ColorTextoSuave}" />
+                        <Border Style="{StaticResource Tarjeta}"
+                                Padding="18"
+                                Margin="0,0,0,10">
 
-                        <Label Text="Pendiente"
-                               FontSize="12"
-                               TextColor="Orange" />
-                            </VerticalStackLayout>
-                </HorizontalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+                            <HorizontalStackLayout Spacing="15">
 
-        </CollectionView>
+                                <Label Text="👤"
+                                       FontSize="35"
+                                       VerticalOptions="Center" />
 
-            <!-- Botón -->
+                                <VerticalStackLayout Spacing="4">
+
+                                    <Label Text="{Binding Nombre}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource ColorTexto}" />
+
+                                    <Label Text="{Binding Telefono}"
+                                           FontSize="14"
+                                           TextColor="{StaticResource ColorTextoSuave}" />
+
+                                    <Label Text="{Binding Correo}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource ColorTextoSuave}"
+                                           IsVisible="{Binding TieneCorreo}" />
+
+                                </VerticalStackLayout>
+
+                            </HorizontalStackLayout>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+            <!-- BOTÓN -->
             <Button Text="+ Agregar persona"
-                    Style="{StaticResource BotonPrimario}" />
+                    Style="{StaticResource BotonPrimario}"
+                    Clicked="OnNuevaClicked" />
 
         </VerticalStackLayout>
+
     </ScrollView>
 
 </ContentPage>
