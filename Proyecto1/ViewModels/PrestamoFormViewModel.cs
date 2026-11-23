@@ -1,5 +1,4 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Proyecto1.Models;
 using Proyecto1.Services;
@@ -24,11 +23,23 @@ public partial class PrestamoFormViewModel : ObservableObject
     [ObservableProperty]
     private Persona? personaSeleccionada;
 
+    // Se usa texto (no int) para detectar vacío, decimales y letras
+    [ObservableProperty]
+    private string cantidadPrestar = "";
+
     [ObservableProperty]
     private DateTime fechaPrestamo = DateTime.Today;
 
     [ObservableProperty]
     private DateTime fechaLimite = DateTime.Today.AddDays(7);
+
+    // INFORMACIÓN DE INVENTARIO DEL OBJETO ELEGIDO
+
+    [ObservableProperty]
+    private string infoInventario = "";
+
+    [ObservableProperty]
+    private bool tieneInfoInventario;
 
     // ERRORES INDIVIDUALES
 
@@ -37,6 +48,9 @@ public partial class PrestamoFormViewModel : ObservableObject
 
     [ObservableProperty]
     private string errorPersona = "";
+
+    [ObservableProperty]
+    private string errorCantidad = "";
 
     [ObservableProperty]
     private string errorFechaPrestamo = "";
@@ -60,12 +74,44 @@ public partial class PrestamoFormViewModel : ObservableObject
         ActualizarDatos();
     }
 
+    // Al cambiar de objeto, se actualiza la información de existencias
+    partial void OnObjetoSeleccionadoChanged(ObjetoItem? value)
+    {
+        ErrorObjeto = "";
+        ErrorCantidad = "";
+        ActualizarInfoInventario();
+    }
+
+    // Al escribir la cantidad, se quita el error anterior
+    partial void OnCantidadPrestarChanged(string value)
+    {
+        if (!string.IsNullOrEmpty(ErrorCantidad))
+            ErrorCantidad = "";
+    }
+
+    private void ActualizarInfoInventario()
+    {
+        if (ObjetoSeleccionado == null)
+        {
+            InfoInventario = "";
+            TieneInfoInventario = false;
+            return;
+        }
+
+        InfoInventario = ObjetoSeleccionado.CantidadDisponible <= 0
+            ? "Sin existencias disponibles."
+            : $"Disponibles: {ObjetoSeleccionado.CantidadDisponible} de {ObjetoSeleccionado.CantidadTotal}";
+
+        TieneInfoInventario = true;
+    }
+
     // ACTUALIZAR LAS LISTAS Y EL AVISO
 
     public void ActualizarDatos()
     {
         OnPropertyChanged(nameof(ObjetosDisponibles));
         OnPropertyChanged(nameof(PersonasDisponibles));
+        ActualizarInfoInventario();
 
         if (DatosObjetos.Objetos.Count == 0 ||
             DatosObjetos.Personas.Count == 0)
@@ -88,6 +134,7 @@ public partial class PrestamoFormViewModel : ObservableObject
     {
         ErrorObjeto = "";
         ErrorPersona = "";
+        ErrorCantidad = "";
         ErrorFechaPrestamo = "";
         ErrorFechaLimite = "";
 
@@ -101,6 +148,21 @@ public partial class PrestamoFormViewModel : ObservableObject
                 "Debes seleccionar el objeto que vas a prestar.";
 
             esValido = false;
+        }
+
+        // VALIDACIÓN DE LA CANTIDAD (contra las existencias, en el servicio)
+
+        if (ObjetoSeleccionado != null)
+        {
+            string? errorCant =
+                InventarioService.ValidarCantidadPrestamo(
+                    ObjetoSeleccionado, CantidadPrestar);
+
+            if (errorCant != null)
+            {
+                ErrorCantidad = errorCant;
+                esValido = false;
+            }
         }
 
         // VALIDACIÓN DE LA PERSONA
@@ -146,31 +208,45 @@ public partial class PrestamoFormViewModel : ObservableObject
 
         var objeto = ObjetoSeleccionado!;
         var persona = PersonaSeleccionada!;
+        int cantidad = int.Parse(CantidadPrestar.Trim());
 
-        // GUARDAR EN LA LISTA DE PRÉSTAMOS
-
-        DatosObjetos.Prestamos.Add(new Prestamo
+        var prestamo = new Prestamo
         {
             Objeto = objeto,
             Persona = persona,
+            CantidadPrestada = cantidad,
             FechaPrestamo = FechaPrestamo,
             FechaLimite = FechaLimite,
             Estado = "Prestado"
-        });
+        };
 
-        string mensaje =
-            $"{objeto.Nombre} fue prestado a {persona.Nombre}.";
+        // El servicio guarda el préstamo y descuenta el inventario.
+        // Si falla, no se descuenta nada.
+        var resultado = InventarioService.Prestar(prestamo);
+
+        if (!resultado.Exito)
+        {
+            ErrorCantidad = resultado.Mensaje;
+            ActualizarInfoInventario();
+            return;
+        }
+
+        string mensaje = cantidad == 1
+            ? $"1 unidad de {objeto.Nombre} fue prestada a {persona.Nombre}."
+            : $"{cantidad} unidades de {objeto.Nombre} fueron prestadas a {persona.Nombre}.";
 
         // LIMPIAR FORMULARIO
 
         ObjetoSeleccionado = null;
         PersonaSeleccionada = null;
+        CantidadPrestar = "";
 
         FechaPrestamo = DateTime.Today;
         FechaLimite = DateTime.Today.AddDays(7);
 
         ErrorObjeto = "";
         ErrorPersona = "";
+        ErrorCantidad = "";
         ErrorFechaPrestamo = "";
         ErrorFechaLimite = "";
 

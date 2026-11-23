@@ -4,41 +4,164 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:Proyecto1.Views"
-    Shell.FlyoutBehavior="Disabled">
+    Shell.FlyoutBehavior="Flyout"
+    Shell.FlyoutBackgroundColor="{StaticResource ColorFondo}">
 
+    <!-- ENCABEZADO DEL MENÚ -->
+    <Shell.FlyoutHeader>
+        <Grid Padding="20,40,20,20"
+              RowDefinitions="Auto,Auto"
+              RowSpacing="4"
+              BackgroundColor="{StaticResource ColorFondo}">
 
+            <Label Grid.Row="0"
+                   Text="📦 Control de Préstamos"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource ColorTexto}" />
+
+            <Label Grid.Row="1"
+                   Text="Préstamos e intercambios"
+                   FontSize="13"
+                   TextColor="{StaticResource ColorTextoSuave}" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- DISEÑO DE CADA OPCIÓN DEL MENÚ -->
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Border Margin="10,3"
+                    Padding="14,12"
+                    StrokeThickness="0"
+                    BackgroundColor="Transparent">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#E2E8F0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+
+                <Grid ColumnDefinitions="36,*">
+                    <Image Grid.Column="0"
+                           Source="{Binding FlyoutIcon}"
+                           HeightRequest="24"
+                           WidthRequest="24"
+                           HorizontalOptions="Start" />
+
+                    <Label Grid.Column="1"
+                           Text="{Binding Title}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="{StaticResource ColorTexto}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <!-- DISEÑO DE "CERRAR SESIÓN" -->
+    <Shell.MenuItemTemplate>
+        <DataTemplate>
+            <Border Margin="10,12,10,3"
+                    Padding="14,12"
+                    StrokeThickness="1"
+                    Stroke="#CBD5E1"
+                    BackgroundColor="Transparent">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <Grid ColumnDefinitions="36,*">
+                    <Image Grid.Column="0"
+                           Source="{Binding IconImageSource}"
+                           HeightRequest="24"
+                           WidthRequest="24"
+                           HorizontalOptions="Start" />
+
+                    <Label Grid.Column="1"
+                           Text="{Binding Text}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="{StaticResource ColorTexto}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Shell.MenuItemTemplate>
+
+    <!-- LOGIN: sin menú lateral -->
     <ShellContent
         Route="Login"
         Shell.FlyoutItemIsVisible="False"
+        Shell.FlyoutBehavior="Disabled"
         Shell.NavBarIsVisible="False"
         ContentTemplate="{DataTemplate views:LoginPage}" />
 
     <ShellContent
         Title="Inicio"
         Route="Principal"
-        ContentTemplate="{DataTemplate views:PrincipalPage}" />
-
-    <ShellContent
-        Title="Objetos"
-        Route="Objetos"
-        ContentTemplate="{DataTemplate views:ListaPage}" />
+        ContentTemplate="{DataTemplate views:PrincipalPage}">
+        <ShellContent.Icon>
+            <FontImageSource Glyph="🏠" Size="24" />
+        </ShellContent.Icon>
+    </ShellContent>
 
     <ShellContent
         Title="Personas"
         Route="Personas"
-        ContentTemplate="{DataTemplate views:PersonasPage}" />
+        ContentTemplate="{DataTemplate views:PersonasPage}">
+        <ShellContent.Icon>
+            <FontImageSource Glyph="👥" Size="24" />
+        </ShellContent.Icon>
+    </ShellContent>
+
+    <ShellContent
+        Title="Objetos"
+        Route="Objetos"
+        ContentTemplate="{DataTemplate views:ListaPage}">
+        <ShellContent.Icon>
+            <FontImageSource Glyph="📦" Size="24" />
+        </ShellContent.Icon>
+    </ShellContent>
 
     <ShellContent
         Title="Préstamos"
         Route="Prestamos"
-        ContentTemplate="{DataTemplate views:PrestamosPage}" />
+        ContentTemplate="{DataTemplate views:PrestamosPage}">
+        <ShellContent.Icon>
+            <FontImageSource Glyph="🤝" Size="24" />
+        </ShellContent.Icon>
+    </ShellContent>
 
     <ShellContent
         Title="Intercambios"
         Route="Intercambios"
-        ContentTemplate="{DataTemplate views:IntercambiosPage}" />
+        ContentTemplate="{DataTemplate views:IntercambiosPage}">
+        <ShellContent.Icon>
+            <FontImageSource Glyph="🔄" Size="24" />
+        </ShellContent.Icon>
+    </ShellContent>
 
+    <!-- CERRAR SESIÓN -->
     <MenuItem Text="Cerrar sesión"
-              Clicked="OnCerrarSesionClicked" />
+              Clicked="OnCerrarSesionClicked">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph="🚪" Size="24" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
 
 </Shell>

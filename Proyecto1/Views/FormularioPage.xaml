@@ -33,7 +33,7 @@
 
                 <VerticalStackLayout Spacing="15">
 
-                    <Label Text="Foto del objeto"
+                    <Label Text="Foto del objeto (opcional)"
                            FontSize="17"
                            FontAttributes="Bold"
                            TextColor="{StaticResource ColorTexto}" />
@@ -136,6 +136,20 @@
                             HeightRequest="120" />
 
                     <Label Text="{Binding ErrorDescripcion}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- CANTIDAD -->
+                    <Label Text="Cantidad *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: 5"
+                           Text="{Binding Cantidad, Mode=TwoWay}"
+                           Keyboard="Numeric"
+                           TextColor="Black"
+                           PlaceholderColor="Gray" />
+
+                    <Label Text="{Binding ErrorCantidad}"
                            TextColor="{StaticResource ColorAtrasado}"
                            FontSize="12" />
 

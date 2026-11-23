@@ -52,11 +52,15 @@
                             <Label Grid.Column="0"
                                    Text="📦"
                                    FontSize="35"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Start" />
 
                             <VerticalStackLayout Grid.Column="1" Spacing="4">
                                 <Label Text="{Binding NombreObjeto}"
                                        FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource ColorTexto}" />
+                                <Label Text="{Binding CantidadTexto}"
+                                       FontSize="14"
                                        FontAttributes="Bold"
                                        TextColor="{StaticResource ColorTexto}" />
                                 <Label Text="{Binding NombrePersona}"
@@ -69,6 +73,20 @@
                                        FontSize="13"
                                        FontAttributes="Bold"
                                        TextColor="{Binding ColorEstado}" />
+
+                                <!-- DEVOLVER: se oculta cuando el préstamo ya fue devuelto -->
+                                <Button Text="↩ Devolver"
+                                        Style="{StaticResource BotonSecundario}"
+                                        HorizontalOptions="Start"
+                                        Clicked="OnDevolverClicked">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button"
+                                                     Binding="{Binding YaDevuelto}"
+                                                     Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                             </VerticalStackLayout>
 
                         </Grid>

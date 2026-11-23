@@ -50,6 +50,27 @@
                            TextColor="Red"
                            FontSize="12" />
 
+                    <!-- EXISTENCIAS DEL OBJETO ELEGIDO -->
+                    <Label Text="{Binding InfoInventario}"
+                           IsVisible="{Binding TieneInfoInventario}"
+                           TextColor="{StaticResource ColorTextoSuave}"
+                           FontSize="13"
+                           FontAttributes="Bold" />
+
+                    <!-- CANTIDAD A PRESTAR -->
+                    <Label Text="Cantidad a prestar *"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Entry Placeholder="Ej: 2"
+                           Text="{Binding CantidadPrestar, Mode=TwoWay}"
+                           Keyboard="Numeric"
+                           TextColor="Black"
+                           PlaceholderColor="Gray" />
+
+                    <Label Text="{Binding ErrorCantidad}"
+                           TextColor="Red"
+                           FontSize="12" />
+
                     <!-- PERSONA -->
                     <Label Text="Persona *"
                            Style="{StaticResource EtiquetaCampo}" />

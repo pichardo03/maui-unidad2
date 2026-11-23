@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Proyecto1.Views.LoginPage"
@@ -6,39 +8,151 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="24"
-                             Spacing="12"
+                             Spacing="24"
                              VerticalOptions="Center">
 
-            <Label Text="Control de Préstamos"
-                   Style="{StaticResource TituloLabel}"
-                   HorizontalOptions="Center" />
+            <!-- LOGO -->
+            <Border x:Name="LogoBorder"
+                    HeightRequest="88"
+                    WidthRequest="88"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#2563EB"
+                    StrokeThickness="0">
 
-            <Label Text="Inicia sesión para continuar"
-                   Style="{StaticResource SubtituloLabel}"
-                   HorizontalOptions="Center"
-                   Margin="0,0,0,16" />
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="28" />
+                </Border.StrokeShape>
 
-            <Label Text="Usuario" Style="{StaticResource EtiquetaCampo}" />
-            <Entry x:Name="UsuarioEntry"
-                   Placeholder="Escribe tu usuario"
-                   Style="{StaticResource CampoEntry}" />
+                <Label Text="📦"
+                       FontSize="42"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
 
-            <Label Text="Contraseña" Style="{StaticResource EtiquetaCampo}" />
-            <Entry x:Name="ClaveEntry"
-                   Placeholder="Escribe tu contraseña"
-                   IsPassword="True"
-                   Style="{StaticResource CampoEntry}" />
+            <!-- TÍTULOS -->
+            <VerticalStackLayout x:Name="TituloStack" Spacing="4">
 
-            <Label x:Name="ErrorLabel"
-                   IsVisible="False"
-                   TextColor="{StaticResource ColorAtrasado}"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center" />
+                <Label Text="Control de Préstamos"
+                       Style="{StaticResource TituloLabel}"
+                       HorizontalOptions="Center" />
 
-            <Button Text="Entrar"
-                    Style="{StaticResource BotonPrimario}"
-                    Margin="0,16,0,0"
-                    Clicked="OnEntrarClicked" />
+                <Label Text="Inicia sesión para continuar"
+                       Style="{StaticResource SubtituloLabel}"
+                       HorizontalOptions="Center" />
+
+            </VerticalStackLayout>
+
+            <!-- TARJETA DEL FORMULARIO -->
+            <Border x:Name="TarjetaLogin"
+                    Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- USUARIO -->
+                    <Label Text="Usuario" Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border x:Name="BordeUsuario"
+                            Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="32,*">
+                            <Label Grid.Column="0"
+                                   Text="👤"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   x:Name="UsuarioEntry"
+                                   Placeholder="Escribe tu usuario"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent"
+                                   Focused="OnCampoFocused"
+                                   Unfocused="OnCampoUnfocused" />
+                        </Grid>
+                    </Border>
+
+                    <Label x:Name="ErrorUsuarioLabel"
+                           IsVisible="False"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- CONTRASEÑA -->
+                    <Label Text="Contraseña" Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border x:Name="BordeClave"
+                            Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="32,*,44">
+                            <Label Grid.Column="0"
+                                   Text="🔒"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   x:Name="ClaveEntry"
+                                   Placeholder="Escribe tu contraseña"
+                                   IsPassword="True"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent"
+                                   Focused="OnCampoFocused"
+                                   Unfocused="OnCampoUnfocused" />
+
+                            <Button Grid.Column="2"
+                                    x:Name="BotonOjo"
+                                    Text="👁"
+                                    FontSize="18"
+                                    BackgroundColor="Transparent"
+                                    Padding="0"
+                                    Clicked="OnOjoClicked" />
+                        </Grid>
+                    </Border>
+
+                    <Label x:Name="ErrorClaveLabel"
+                           IsVisible="False"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- ERROR GENERAL (credenciales incorrectas) -->
+                    <Label x:Name="ErrorLabel"
+                           IsVisible="False"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+
+                    <!-- BOTÓN ENTRAR CON INDICADOR DE CARGA -->
+                    <Grid Margin="0,10,0,0">
+                        <Button x:Name="BotonEntrar"
+                                Text="Entrar"
+                                Style="{StaticResource BotonPrimario}"
+                                Clicked="OnEntrarClicked"
+                                Pressed="OnEntrarPressed"
+                                Released="OnEntrarReleased" />
+
+                        <ActivityIndicator x:Name="Cargando"
+                                           IsVisible="False"
+                                           IsRunning="False"
+                                           Color="White"
+                                           HeightRequest="24"
+                                           WidthRequest="24"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -1,5 +1,4 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Proyecto1.Models;
 using Proyecto1.Services;
@@ -15,6 +14,10 @@ public partial class FormularioViewModel : ObservableObject
 
     [ObservableProperty]
     private string descripcionObjeto = "";
+
+    // Se usa texto (no int) para poder detectar vacío, decimales y letras
+    [ObservableProperty]
+    private string cantidad = "";
 
     [ObservableProperty]
     private string? rutaImagen;
@@ -36,6 +39,9 @@ public partial class FormularioViewModel : ObservableObject
     private string errorDescripcion = "";
 
     [ObservableProperty]
+    private string errorCantidad = "";
+
+    [ObservableProperty]
     private string errorImagen = "";
 
     // EVENTOS PARA NOTIFICAR A LA VISTA
@@ -43,12 +49,20 @@ public partial class FormularioViewModel : ObservableObject
     public event EventHandler<string>? ObjetoGuardado;
     public event EventHandler<string>? AvisoSolicitado;
 
+    // Al escribir en Cantidad, se quita el error anterior
+    partial void OnCantidadChanged(string value)
+    {
+        if (!string.IsNullOrEmpty(ErrorCantidad))
+            ErrorCantidad = "";
+    }
+
     // VALIDAR TODOS LOS CAMPOS
 
     private bool Validar()
     {
         ErrorNombre = "";
         ErrorDescripcion = "";
+        ErrorCantidad = "";
         ErrorImagen = "";
 
         bool esValido = true;
@@ -75,6 +89,16 @@ public partial class FormularioViewModel : ObservableObject
         {
             ErrorDescripcion =
                 "La descripción debe tener al menos 10 caracteres.";
+            esValido = false;
+        }
+
+        // La cantidad se valida en el servicio de inventario
+        string? errorCant =
+            InventarioService.ValidarCantidadObjeto(Cantidad);
+
+        if (errorCant != null)
+        {
+            ErrorCantidad = errorCant;
             esValido = false;
         }
 
@@ -174,23 +198,35 @@ public partial class FormularioViewModel : ObservableObject
 
         string nombre = NombreObjeto.Trim();
 
-        DatosObjetos.Objetos.Add(new ObjetoItem
+        var nuevo = new ObjetoItem
         {
             Nombre = nombre,
             Descripcion = DescripcionObjeto.Trim(),
+            CantidadTotal = int.Parse(Cantidad.Trim()),
             RutaImagen = RutaImagen
-        });
+        };
+
+        // El servicio deja todo el stock como disponible y lo agrega a la lista
+        var resultado = InventarioService.RegistrarObjeto(nuevo);
+
+        if (!resultado.Exito)
+        {
+            ErrorCantidad = resultado.Mensaje;
+            return;
+        }
 
         // LIMPIAR EL FORMULARIO
 
         NombreObjeto = "";
         DescripcionObjeto = "";
+        Cantidad = "";
         RutaImagen = null;
         ImagenSeleccionada = null;
         TieneImagen = false;
 
         ErrorNombre = "";
         ErrorDescripcion = "";
+        ErrorCantidad = "";
         ErrorImagen = "";
 
         // NOTIFICAR GUARDADO EXITOSO
