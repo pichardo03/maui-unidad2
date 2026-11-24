@@ -5,8 +5,87 @@ using Proyecto1.Services;
 
 namespace Proyecto1.ViewModels;
 
-public partial class PrestamoFormViewModel : ObservableObject
+public partial class PrestamoFormViewModel : ObservableObject, IQueryAttributable
 {
+    // MODO DEL FORMULARIO: crear (false) o editar uno existente (true)
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Titulo))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    [NotifyPropertyChangedFor(nameof(PuedeEditarInventario))]
+    private bool esEdicion;
+
+    // Préstamo que se está editando (null cuando se crea uno nuevo)
+    private Prestamo? prestamoEditando;
+
+    public string Titulo => EsEdicion ? "Editar préstamo" : "Nuevo préstamo";
+
+    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar préstamo";
+
+    // Un préstamo ya devuelto no puede cambiar de objeto ni de cantidad
+    // (el inventario ya se repuso); solo la persona y las fechas.
+    public bool PuedeEditarInventario =>
+        !(EsEdicion && prestamoEditando != null && prestamoEditando.YaDevuelto);
+
+    [ObservableProperty]
+    private string avisoEdicion = "";
+
+    [ObservableProperty]
+    private bool tieneAvisoEdicion;
+
+    // Resumen del préstamo guardado, para el mensaje de confirmar
+    public string NombreRegistro => prestamoEditando == null
+        ? ""
+        : $"{prestamoEditando.Objeto.Nombre} a {prestamoEditando.Persona.Nombre}";
+
+    // Shell llama a este método cuando la lista navega aquí pasando un préstamo
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Prestamo", out var valor) && valor is Prestamo prestamo)
+            CargarPrestamo(prestamo);
+    }
+
+    private void CargarPrestamo(Prestamo prestamo)
+    {
+        // Primero el préstamo y el modo: los cálculos de inventario los necesitan
+        prestamoEditando = prestamo;
+        EsEdicion = true;
+
+        ObjetoSeleccionado = prestamo.Objeto;
+        PersonaSeleccionada = prestamo.Persona;
+        CantidadPrestar = prestamo.CantidadPrestada.ToString();
+        FechaPrestamo = prestamo.FechaPrestamo;
+        FechaLimite = prestamo.FechaLimite;
+
+        if (prestamo.YaDevuelto)
+        {
+            AvisoEdicion =
+                "Este préstamo ya fue devuelto: solo puedes cambiar la persona y las fechas.";
+            TieneAvisoEdicion = true;
+        }
+    }
+
+    // Unidades que este mismo préstamo ya tiene apartadas del objeto elegido
+    // (se pueden reutilizar al editar). Al crear uno nuevo es 0.
+    private int UnidadesReservadas(ObjetoItem? objeto)
+    {
+        if (!EsEdicion || prestamoEditando == null || prestamoEditando.YaDevuelto || objeto == null)
+            return 0;
+
+        return prestamoEditando.Objeto.Id == objeto.Id
+            ? prestamoEditando.CantidadPrestada
+            : 0;
+    }
+
+    // Elimina el préstamo que se está editando (la página ya pidió confirmación)
+    public ResultadoOperacion Eliminar()
+    {
+        if (prestamoEditando == null)
+            return ResultadoOperacion.Error("No hay ningún préstamo para eliminar.");
+
+        return InventarioService.EliminarPrestamo(prestamoEditando);
+    }
+
     // LISTAS DEL FORMULARIO
 
     public IEnumerable<ObjetoItem> ObjetosDisponibles =>
@@ -98,9 +177,12 @@ public partial class PrestamoFormViewModel : ObservableObject
             return;
         }
 
-        InfoInventario = ObjetoSeleccionado.CantidadDisponible <= 0
+        int disponible =
+            ObjetoSeleccionado.CantidadDisponible + UnidadesReservadas(ObjetoSeleccionado);
+
+        InfoInventario = disponible <= 0
             ? "Sin existencias disponibles."
-            : $"Disponibles: {ObjetoSeleccionado.CantidadDisponible} de {ObjetoSeleccionado.CantidadTotal}";
+            : $"Disponibles: {disponible} de {ObjetoSeleccionado.CantidadTotal}";
 
         TieneInfoInventario = true;
     }
@@ -109,8 +191,14 @@ public partial class PrestamoFormViewModel : ObservableObject
 
     public void ActualizarDatos()
     {
-        OnPropertyChanged(nameof(ObjetosDisponibles));
-        OnPropertyChanged(nameof(PersonasDisponibles));
+        // En modo edición no se vuelven a notificar las listas: así los Picker
+        // conservan los datos cargados del registro.
+        if (!EsEdicion)
+        {
+            OnPropertyChanged(nameof(ObjetosDisponibles));
+            OnPropertyChanged(nameof(PersonasDisponibles));
+        }
+
         ActualizarInfoInventario();
 
         if (DatosObjetos.Objetos.Count == 0 ||
@@ -140,28 +228,34 @@ public partial class PrestamoFormViewModel : ObservableObject
 
         bool esValido = true;
 
-        // VALIDACIÓN DEL OBJETO
-
-        if (ObjetoSeleccionado == null)
+        // Un préstamo ya devuelto no cambia de objeto ni de cantidad
+        if (PuedeEditarInventario)
         {
-            ErrorObjeto =
-                "Debes seleccionar el objeto que vas a prestar.";
+            // VALIDACIÓN DEL OBJETO
 
-            esValido = false;
-        }
-
-        // VALIDACIÓN DE LA CANTIDAD (contra las existencias, en el servicio)
-
-        if (ObjetoSeleccionado != null)
-        {
-            string? errorCant =
-                InventarioService.ValidarCantidadPrestamo(
-                    ObjetoSeleccionado, CantidadPrestar);
-
-            if (errorCant != null)
+            if (ObjetoSeleccionado == null)
             {
-                ErrorCantidad = errorCant;
+                ErrorObjeto =
+                    "Debes seleccionar el objeto que vas a prestar.";
+
                 esValido = false;
+            }
+
+            // VALIDACIÓN DE LA CANTIDAD (contra las existencias, en el servicio)
+
+            if (ObjetoSeleccionado != null)
+            {
+                string? errorCant =
+                    InventarioService.ValidarCantidadPrestamo(
+                        ObjetoSeleccionado,
+                        CantidadPrestar,
+                        UnidadesReservadas(ObjetoSeleccionado));
+
+                if (errorCant != null)
+                {
+                    ErrorCantidad = errorCant;
+                    esValido = false;
+                }
             }
         }
 
@@ -205,6 +299,33 @@ public partial class PrestamoFormViewModel : ObservableObject
     {
         if (!Validar())
             return;
+
+        // MODO EDICIÓN: se actualiza el préstamo existente en vez de crear uno nuevo
+        if (EsEdicion && prestamoEditando != null)
+        {
+            int cantidadEditada = PuedeEditarInventario
+                ? int.Parse(CantidadPrestar.Trim())
+                : prestamoEditando.CantidadPrestada;
+
+            var edicion = InventarioService.ActualizarPrestamo(
+                prestamoEditando,
+                ObjetoSeleccionado,
+                cantidadEditada,
+                PersonaSeleccionada!,
+                FechaPrestamo,
+                FechaLimite);
+
+            if (!edicion.Exito)
+            {
+                ErrorCantidad = edicion.Mensaje;
+                ActualizarInfoInventario();
+                return;
+            }
+
+            PrestamoGuardado?.Invoke(this,
+                $"El préstamo de {NombreRegistro} fue actualizado.");
+            return;
+        }
 
         var objeto = ObjetoSeleccionado!;
         var persona = PersonaSeleccionada!;

@@ -3,7 +3,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Proyecto1.Views.PrestamoFormPage"
-             Title="Nuevo préstamo"
+             Title="{Binding Titulo}"
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
@@ -12,7 +12,7 @@
             <!-- ENCABEZADO -->
             <VerticalStackLayout Spacing="4">
 
-                <Label Text="Nuevo préstamo"
+                <Label Text="{Binding Titulo}"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
@@ -22,6 +22,12 @@
                        TextColor="{StaticResource ColorTextoSuave}" />
 
             </VerticalStackLayout>
+
+            <!-- AVISO DE EDICIÓN (préstamo ya devuelto) -->
+            <Label Text="{Binding AvisoEdicion}"
+                   IsVisible="{Binding TieneAvisoEdicion}"
+                   TextColor="{StaticResource ColorPrestado}"
+                   FontAttributes="Bold" />
 
             <!-- AVISO INFORMATIVO -->
             <Label Text="{Binding Aviso}"
@@ -40,6 +46,7 @@
                            Style="{StaticResource EtiquetaCampo}" />
 
                     <Picker Title="Selecciona un objeto"
+                            IsEnabled="{Binding PuedeEditarInventario}"
                             ItemsSource="{Binding ObjetosDisponibles}"
                             ItemDisplayBinding="{Binding Nombre}"
                             SelectedItem="{Binding ObjetoSeleccionado, Mode=TwoWay}"
@@ -62,6 +69,7 @@
                            Style="{StaticResource EtiquetaCampo}" />
 
                     <Entry Placeholder="Ej: 2"
+                           IsEnabled="{Binding PuedeEditarInventario}"
                            Text="{Binding CantidadPrestar, Mode=TwoWay}"
                            Keyboard="Numeric"
                            TextColor="Black"
@@ -113,9 +121,17 @@
             </Border>
 
             <!-- BOTÓN GUARDAR -->
-            <Button Text="Guardar préstamo"
+            <Button Text="{Binding TextoBotonGuardar}"
                     Style="{StaticResource BotonPrimario}"
                     Command="{Binding GuardarPrestamoCommand}" />
+
+            <!-- ELIMINAR: solo aparece en modo edición -->
+            <Button Text="🗑 Eliminar préstamo"
+                    Style="{StaticResource BotonPrimario}"
+                    BackgroundColor="#DC2626"
+                    TextColor="White"
+                    IsVisible="{Binding EsEdicion}"
+                    Clicked="OnEliminarClicked" />
 
         </VerticalStackLayout>
     </ScrollView>

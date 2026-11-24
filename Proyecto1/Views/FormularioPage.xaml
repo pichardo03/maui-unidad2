@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:Proyecto1.ViewModels"
              x:Class="Proyecto1.Views.FormularioPage"
              x:DataType="vm:FormularioViewModel"
-             Title="Agregar objeto"
+             Title="{Binding Titulo}"
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
@@ -16,12 +16,12 @@
             <!-- TÍTULO -->
             <VerticalStackLayout Spacing="4">
 
-                <Label Text="Nuevo objeto"
+                <Label Text="{Binding Titulo}"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
 
-                <Label Text="Agrega la información del objeto"
+                <Label Text="{Binding Subtitulo}"
                        FontSize="14"
                        TextColor="{StaticResource ColorTextoSuave}" />
 
@@ -157,9 +157,17 @@
             </Border>
 
             <!-- GUARDAR -->
-            <Button Text="Guardar objeto"
+            <Button Text="{Binding TextoBotonGuardar}"
                     Style="{StaticResource BotonPrimario}"
                     Command="{Binding GuardarObjetoCommand}" />
+
+            <!-- ELIMINAR: solo aparece en modo edición -->
+            <Button Text="🗑 Eliminar objeto"
+                    Style="{StaticResource BotonPrimario}"
+                    BackgroundColor="#DC2626"
+                    TextColor="White"
+                    IsVisible="{Binding EsEdicion}"
+                    Clicked="OnEliminarClicked" />
 
         </VerticalStackLayout>
 

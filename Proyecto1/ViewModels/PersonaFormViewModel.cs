@@ -7,8 +7,57 @@ using System.Text.RegularExpressions;
 
 namespace Proyecto1.ViewModels;
 
-public partial class PersonaFormViewModel : ObservableObject
+public partial class PersonaFormViewModel : ObservableObject, IQueryAttributable
 {
+    // MODO DEL FORMULARIO: crear (false) o editar una existente (true)
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Titulo))]
+    [NotifyPropertyChangedFor(nameof(Subtitulo))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    private bool esEdicion;
+
+    // Persona que se está editando (null cuando se crea una nueva)
+    private Persona? personaEditando;
+
+    public string Titulo => EsEdicion ? "Editar persona" : "Nueva persona";
+
+    public string Subtitulo => EsEdicion
+        ? "Modifica los datos de la persona"
+        : "Los campos con * son obligatorios";
+
+    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar persona";
+
+    // Nombre guardado (no el que se esté escribiendo), para el mensaje de confirmar
+    public string NombreRegistro => personaEditando?.Nombre ?? "";
+
+    // Shell llama a este método cuando la lista navega aquí pasando una persona
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Persona", out var valor) && valor is Persona persona)
+            CargarPersona(persona);
+    }
+
+    private void CargarPersona(Persona persona)
+    {
+        personaEditando = persona;
+
+        Nombre = persona.Nombre;
+        Telefono = persona.Telefono;
+        Correo = persona.Correo;
+
+        EsEdicion = true;
+    }
+
+    // Elimina la persona que se está editando (la página ya pidió confirmación)
+    public ResultadoOperacion Eliminar()
+    {
+        if (personaEditando == null)
+            return ResultadoOperacion.Error("No hay ninguna persona para eliminar.");
+
+        return InventarioService.EliminarPersona(personaEditando);
+    }
+
     // DATOS DEL FORMULARIO
 
     [ObservableProperty]
@@ -86,6 +135,25 @@ public partial class PersonaFormViewModel : ObservableObject
             return;
 
         string nombreLimpio = Nombre.Trim();
+
+        // MODO EDICIÓN: se actualiza la persona existente en vez de crear una nueva
+        if (EsEdicion && personaEditando != null)
+        {
+            var edicion = InventarioService.ActualizarPersona(
+                personaEditando,
+                nombreLimpio,
+                Telefono.Trim(),
+                Correo.Trim());
+
+            if (!edicion.Exito)
+            {
+                ErrorNombre = edicion.Mensaje;
+                return;
+            }
+
+            PersonaGuardada?.Invoke(this, nombreLimpio);
+            return;
+        }
 
         // GUARDAR PERSONA
         DatosObjetos.Personas.Add(new Persona

@@ -34,11 +34,38 @@ public partial class PrestamoFormPage : ContentPage
     {
         // MOSTRAR ALERTA DE ÉXITO
         await DisplayAlertAsync(
-            "Préstamo creado",
+            viewModel.EsEdicion ? "Préstamo actualizado" : "Préstamo creado",
             mensaje,
             "Aceptar");
 
         // REGRESAR AL LISTADO
+        await Shell.Current.GoToAsync("..");
+    }
+
+    // ELIMINAR: primero se pide confirmación, luego se borra y se regresa al listado
+    private async void OnEliminarClicked(object? sender, EventArgs e)
+    {
+        bool confirmar = await DisplayAlertAsync(
+            "Eliminar préstamo",
+            $"¿Seguro que deseas eliminar el préstamo de {viewModel.NombreRegistro}? Esta acción no se puede deshacer.",
+            "Eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        var resultado = viewModel.Eliminar();
+
+        if (!resultado.Exito)
+        {
+            await DisplayAlertAsync(
+                "No se pudo eliminar",
+                resultado.Mensaje,
+                "Aceptar");
+
+            return;
+        }
+
         await Shell.Current.GoToAsync("..");
     }
 

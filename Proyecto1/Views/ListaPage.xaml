@@ -17,7 +17,7 @@
                    FontSize="26"
                    FontAttributes="Bold"
                    TextColor="{StaticResource ColorTexto}" />
-            <Label Text="Objetos registrados"
+            <Label Text="Toca un objeto para editarlo"
                    FontSize="14"
                    TextColor="{StaticResource ColorTextoSuave}" />
         </VerticalStackLayout>
@@ -49,87 +49,115 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:ObjetoItem">
                     <Border Style="{StaticResource Tarjeta}">
-                        <Grid ColumnDefinitions="64,*" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 
-                            <Image Grid.Column="0"
-                                   Source="{Binding RutaImagen}"
-                                   IsVisible="{Binding TieneImagen}"
-                                   Aspect="AspectFill"
-                                   HeightRequest="64"
-                                   WidthRequest="64"
-                                   VerticalOptions="Start" />
+                            <!-- Tocar la información abre el formulario en modo edición -->
+                            <Grid Grid.Column="0"
+                                  ColumnDefinitions="64,*"
+                                  ColumnSpacing="12"
+                                  BackgroundColor="Transparent">
 
-                            <Label Grid.Column="0"
-                                   Text="📦"
-                                   FontSize="35"
-                                   IsVisible="{Binding SinImagen}"
-                                   VerticalOptions="Start"
-                                   HorizontalOptions="Center" />
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnObjetoTapped" />
+                                </Grid.GestureRecognizers>
 
-                            <VerticalStackLayout Grid.Column="1"
-                                                 Spacing="6"
-                                                 VerticalOptions="Center">
+                                <Image Grid.Column="0"
+                                       Source="{Binding RutaImagen}"
+                                       IsVisible="{Binding TieneImagen}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="64"
+                                       WidthRequest="64"
+                                       VerticalOptions="Start" />
 
-                                <Label Text="{Binding Nombre}"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource ColorTexto}" />
+                                <Label Grid.Column="0"
+                                       Text="📦"
+                                       FontSize="35"
+                                       IsVisible="{Binding SinImagen}"
+                                       VerticalOptions="Start"
+                                       HorizontalOptions="Center" />
 
-                                <Label Text="{Binding Descripcion}"
-                                       FontSize="14"
-                                       TextColor="{StaticResource ColorTextoSuave}" />
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="6"
+                                                     VerticalOptions="Center">
 
-                                <!-- INVENTARIO -->
-                                <Grid ColumnDefinitions="*,*,*"
-                                      ColumnSpacing="6">
-
-                                    <Label Grid.Column="0"
-                                           Text="{Binding CantidadTotal, StringFormat='Total: {0}'}"
-                                           FontSize="12"
-                                           TextColor="{StaticResource ColorTexto}" />
-
-                                    <Label Grid.Column="1"
-                                           Text="{Binding CantidadDisponible, StringFormat='Disp.: {0}'}"
-                                           FontSize="12"
+                                    <Label Text="{Binding Nombre}"
+                                           FontSize="18"
                                            FontAttributes="Bold"
                                            TextColor="{StaticResource ColorTexto}" />
 
-                                    <Label Grid.Column="2"
-                                           Text="{Binding CantidadPrestada, StringFormat='Prest.: {0}'}"
-                                           FontSize="12"
-                                           TextColor="{StaticResource ColorTexto}" />
-                                </Grid>
+                                    <Label Text="{Binding Descripcion}"
+                                           FontSize="14"
+                                           TextColor="{StaticResource ColorTextoSuave}" />
 
-                                <!-- ESTADO: verde, naranja o rojo según el inventario -->
-                                <Border HorizontalOptions="Start"
-                                        Padding="10,3"
-                                        StrokeThickness="0"
-                                        BackgroundColor="#16A34A">
+                                    <!-- INVENTARIO -->
+                                    <Grid ColumnDefinitions="*,*,*"
+                                          ColumnSpacing="6">
 
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="10" />
-                                    </Border.StrokeShape>
+                                        <Label Grid.Column="0"
+                                               Text="{Binding CantidadTotal, StringFormat='Total: {0}'}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource ColorTexto}" />
 
-                                    <Border.Triggers>
-                                        <DataTrigger TargetType="Border"
-                                                     Binding="{Binding TienePocasUnidades}"
-                                                     Value="True">
-                                            <Setter Property="BackgroundColor" Value="#F59E0B" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Border"
-                                                     Binding="{Binding EstaAgotado}"
-                                                     Value="True">
-                                            <Setter Property="BackgroundColor" Value="#DC2626" />
-                                        </DataTrigger>
-                                    </Border.Triggers>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding CantidadDisponible, StringFormat='Disp.: {0}'}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource ColorTexto}" />
 
-                                    <Label Text="{Binding EstadoTexto}"
-                                           FontSize="12"
-                                           FontAttributes="Bold"
-                                           TextColor="White" />
-                                </Border>
+                                        <Label Grid.Column="2"
+                                               Text="{Binding CantidadPrestada, StringFormat='Prest.: {0}'}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource ColorTexto}" />
+                                    </Grid>
 
-                            </VerticalStackLayout>
+                                    <!-- ESTADO: verde, naranja o rojo según el inventario -->
+                                    <Border HorizontalOptions="Start"
+                                            Padding="10,3"
+                                            StrokeThickness="0"
+                                            BackgroundColor="#16A34A">
+
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="10" />
+                                        </Border.StrokeShape>
+
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding TienePocasUnidades}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" Value="#F59E0B" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding EstaAgotado}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" Value="#DC2626" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+
+                                        <Label Text="{Binding EstadoTexto}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                    </Border>
+
+                                </VerticalStackLayout>
+
+                            </Grid>
+
+                            <!-- ELIMINAR (pequeño, directo desde la lista) -->
+                            <Button Grid.Column="1"
+                                    Text="🗑"
+                                    FontSize="16"
+                                    Padding="0"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    MinimumWidthRequest="40"
+                                    MinimumHeightRequest="40"
+                                    CornerRadius="10"
+                                    BackgroundColor="#DC2626"
+                                    TextColor="White"
+                                    VerticalOptions="Start"
+                                    SemanticProperties.Description="Eliminar"
+                                    Clicked="OnEliminarClicked" />
 
                         </Grid>
                     </Border>

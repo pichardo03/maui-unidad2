@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:Proyecto1.ViewModels"
              x:Class="Proyecto1.Views.PersonaFormPage"
              x:DataType="vm:PersonaFormViewModel"
-             Title="Agregar persona"
+             Title="{Binding Titulo}"
              BackgroundColor="{StaticResource ColorFondo}">
 
     <ScrollView>
@@ -14,12 +14,12 @@
             <!-- ENCABEZADO -->
             <VerticalStackLayout Spacing="4">
 
-                <Label Text="Nueva persona"
+                <Label Text="{Binding Titulo}"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{StaticResource ColorTexto}" />
 
-                <Label Text="Los campos con * son obligatorios"
+                <Label Text="{Binding Subtitulo}"
                        FontSize="14"
                        TextColor="{StaticResource ColorTextoSuave}" />
 
@@ -74,9 +74,17 @@
             </Border>
 
             <!-- GUARDAR -->
-            <Button Text="Guardar persona"
+            <Button Text="{Binding TextoBotonGuardar}"
                     Style="{StaticResource BotonPrimario}"
                     Command="{Binding GuardarPersonaCommand}" />
+
+            <!-- ELIMINAR: solo aparece en modo edición -->
+            <Button Text="🗑 Eliminar persona"
+                    Style="{StaticResource BotonPrimario}"
+                    BackgroundColor="#DC2626"
+                    TextColor="White"
+                    IsVisible="{Binding EsEdicion}"
+                    Clicked="OnEliminarClicked" />
 
         </VerticalStackLayout>
     </ScrollView>

@@ -50,7 +50,7 @@
             </Border>
 
             <!-- LISTADO -->
-            <Label Text="Mis contactos"
+            <Label Text="Mis contactos (toca uno para editarlo)"
                    FontSize="18"
                    FontAttributes="Bold"
                    TextColor="{StaticResource ColorTexto}" />
@@ -87,31 +87,58 @@
                                 Padding="18"
                                 Margin="0,0,0,10">
 
-                            <HorizontalStackLayout Spacing="15">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 
-                                <Label Text="👤"
-                                       FontSize="35"
-                                       VerticalOptions="Center" />
+                                <!-- Tocar la información abre el formulario en modo edición -->
+                                <HorizontalStackLayout Grid.Column="0"
+                                                       Spacing="15"
+                                                       BackgroundColor="Transparent">
 
-                                <VerticalStackLayout Spacing="4">
+                                    <HorizontalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPersonaTapped" />
+                                    </HorizontalStackLayout.GestureRecognizers>
 
-                                    <Label Text="{Binding Nombre}"
-                                           FontSize="18"
-                                           FontAttributes="Bold"
-                                           TextColor="{StaticResource ColorTexto}" />
+                                    <Label Text="👤"
+                                           FontSize="35"
+                                           VerticalOptions="Center" />
 
-                                    <Label Text="{Binding Telefono}"
-                                           FontSize="14"
-                                           TextColor="{StaticResource ColorTextoSuave}" />
+                                    <VerticalStackLayout Spacing="4">
 
-                                    <Label Text="{Binding Correo}"
-                                           FontSize="13"
-                                           TextColor="{StaticResource ColorTextoSuave}"
-                                           IsVisible="{Binding TieneCorreo}" />
+                                        <Label Text="{Binding Nombre}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource ColorTexto}" />
 
-                                </VerticalStackLayout>
+                                        <Label Text="{Binding Telefono}"
+                                               FontSize="14"
+                                               TextColor="{StaticResource ColorTextoSuave}" />
 
-                            </HorizontalStackLayout>
+                                        <Label Text="{Binding Correo}"
+                                               FontSize="13"
+                                               TextColor="{StaticResource ColorTextoSuave}"
+                                               IsVisible="{Binding TieneCorreo}" />
+
+                                    </VerticalStackLayout>
+
+                                </HorizontalStackLayout>
+
+                                <!-- ELIMINAR (pequeño, directo desde la lista) -->
+                                <Button Grid.Column="1"
+                                        Text="🗑"
+                                        FontSize="16"
+                                        Padding="0"
+                                        WidthRequest="40"
+                                        HeightRequest="40"
+                                        MinimumWidthRequest="40"
+                                        MinimumHeightRequest="40"
+                                        CornerRadius="10"
+                                        BackgroundColor="#DC2626"
+                                        TextColor="White"
+                                        VerticalOptions="Start"
+                                        SemanticProperties.Description="Eliminar"
+                                        Clicked="OnEliminarClicked" />
+
+                            </Grid>
 
                         </Border>
 

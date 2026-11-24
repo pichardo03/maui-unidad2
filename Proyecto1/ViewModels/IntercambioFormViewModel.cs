@@ -6,8 +6,55 @@ using Proyecto1.Services;
 
 namespace Proyecto1.ViewModels;
 
-public partial class IntercambioFormViewModel : ObservableObject
+public partial class IntercambioFormViewModel : ObservableObject, IQueryAttributable
 {
+    // MODO DEL FORMULARIO: crear (false) o editar uno existente (true)
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Titulo))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    private bool esEdicion;
+
+    // Intercambio que se está editando (null cuando se crea uno nuevo)
+    private Intercambio? intercambioEditando;
+
+    public string Titulo => EsEdicion ? "Editar intercambio" : "Nuevo intercambio";
+
+    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar intercambio";
+
+    // Resumen del intercambio guardado, para el mensaje de confirmar
+    public string NombreRegistro => intercambioEditando == null
+        ? ""
+        : $"{intercambioEditando.ObjetoOfrecido.Nombre} por {intercambioEditando.ObjetoRecibido}";
+
+    // Shell llama a este método cuando la lista navega aquí pasando un intercambio
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Intercambio", out var valor) && valor is Intercambio intercambio)
+            CargarIntercambio(intercambio);
+    }
+
+    private void CargarIntercambio(Intercambio intercambio)
+    {
+        intercambioEditando = intercambio;
+
+        ObjetoSeleccionado = intercambio.ObjetoOfrecido;
+        ObjetoRecibido = intercambio.ObjetoRecibido;
+        PersonaSeleccionada = intercambio.Persona;
+        FechaIntercambio = intercambio.Fecha;
+
+        EsEdicion = true;
+    }
+
+    // Elimina el intercambio que se está editando (la página ya pidió confirmación)
+    public ResultadoOperacion Eliminar()
+    {
+        if (intercambioEditando == null)
+            return ResultadoOperacion.Error("No hay ningún intercambio para eliminar.");
+
+        return InventarioService.EliminarIntercambio(intercambioEditando);
+    }
+
     // LISTAS DISPONIBLES
 
     public IEnumerable<ObjetoItem> ObjetosDisponibles =>
@@ -65,8 +112,13 @@ public partial class IntercambioFormViewModel : ObservableObject
 
     public void ActualizarDatos()
     {
-        OnPropertyChanged(nameof(ObjetosDisponibles));
-        OnPropertyChanged(nameof(PersonasDisponibles));
+        // En modo edición no se vuelven a notificar las listas: así los Picker
+        // conservan los datos cargados del registro.
+        if (!EsEdicion)
+        {
+            OnPropertyChanged(nameof(ObjetosDisponibles));
+            OnPropertyChanged(nameof(PersonasDisponibles));
+        }
 
         if (DatosObjetos.Objetos.Count == 0 ||
             DatosObjetos.Personas.Count == 0)
@@ -156,6 +208,23 @@ public partial class IntercambioFormViewModel : ObservableObject
         var objeto = ObjetoSeleccionado!;
         var persona = PersonaSeleccionada!;
         string recibido = ObjetoRecibido.Trim();
+
+        // MODO EDICIÓN: se actualiza el intercambio existente en vez de crear uno nuevo
+        if (EsEdicion && intercambioEditando != null)
+        {
+            var edicion = InventarioService.ActualizarIntercambio(
+                intercambioEditando, objeto, recibido, persona, FechaIntercambio);
+
+            if (!edicion.Exito)
+            {
+                ErrorObjetoRecibido = edicion.Mensaje;
+                return;
+            }
+
+            IntercambioGuardado?.Invoke(this,
+                $"{objeto.Nombre} por {recibido}, con {persona.Nombre}.");
+            return;
+        }
 
         // GUARDAR INTERCAMBIO
 

@@ -5,8 +5,65 @@ using Proyecto1.Services;
 
 namespace Proyecto1.ViewModels;
 
-public partial class FormularioViewModel : ObservableObject
+public partial class FormularioViewModel : ObservableObject, IQueryAttributable
 {
+    // MODO DEL FORMULARIO: crear (false) o editar uno existente (true)
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Titulo))]
+    [NotifyPropertyChangedFor(nameof(Subtitulo))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    private bool esEdicion;
+
+    // Objeto que se está editando (null cuando se crea uno nuevo)
+    private ObjetoItem? objetoEditando;
+
+    // Textos que cambian según el modo
+    public string Titulo => EsEdicion ? "Editar objeto" : "Nuevo objeto";
+
+    public string Subtitulo => EsEdicion
+        ? "Modifica la información del objeto"
+        : "Agrega la información del objeto";
+
+    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar objeto";
+
+    // Nombre guardado (no el que se esté escribiendo), para el mensaje de confirmar
+    public string NombreRegistro => objetoEditando?.Nombre ?? "";
+
+    // Shell llama a este método cuando la lista navega aquí pasando un objeto
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Objeto", out var valor) && valor is ObjetoItem objeto)
+            CargarObjeto(objeto);
+    }
+
+    private void CargarObjeto(ObjetoItem objeto)
+    {
+        objetoEditando = objeto;
+
+        NombreObjeto = objeto.Nombre;
+        DescripcionObjeto = objeto.Descripcion;
+        Cantidad = objeto.CantidadTotal.ToString();
+        RutaImagen = objeto.RutaImagen;
+
+        if (!string.IsNullOrEmpty(objeto.RutaImagen))
+        {
+            ImagenSeleccionada = ImageSource.FromFile(objeto.RutaImagen);
+            TieneImagen = true;
+        }
+
+        EsEdicion = true;
+    }
+
+    // Elimina el objeto que se está editando (la página ya pidió confirmación)
+    public ResultadoOperacion Eliminar()
+    {
+        if (objetoEditando == null)
+            return ResultadoOperacion.Error("No hay ningún objeto para eliminar.");
+
+        return InventarioService.EliminarObjeto(objetoEditando);
+    }
+
     // CAMPOS DEL FORMULARIO
 
     [ObservableProperty]
@@ -197,6 +254,26 @@ public partial class FormularioViewModel : ObservableObject
             return;
 
         string nombre = NombreObjeto.Trim();
+
+        // MODO EDICIÓN: se actualiza el objeto existente en vez de crear uno nuevo
+        if (EsEdicion && objetoEditando != null)
+        {
+            var edicion = InventarioService.ActualizarObjeto(
+                objetoEditando,
+                nombre,
+                DescripcionObjeto.Trim(),
+                int.Parse(Cantidad.Trim()),
+                RutaImagen);
+
+            if (!edicion.Exito)
+            {
+                ErrorCantidad = edicion.Mensaje;
+                return;
+            }
+
+            ObjetoGuardado?.Invoke(this, nombre);
+            return;
+        }
 
         var nuevo = new ObjetoItem
         {

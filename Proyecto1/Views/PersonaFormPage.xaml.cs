@@ -24,9 +24,38 @@ public partial class PersonaFormPage : ContentPage
         object? sender, string nombre)
     {
         await DisplayAlertAsync(
-            "Persona agregada",
-            $"{nombre} fue guardada correctamente.",
+            viewModel.EsEdicion ? "Persona actualizada" : "Persona agregada",
+            viewModel.EsEdicion
+                ? $"{nombre} fue actualizada correctamente."
+                : $"{nombre} fue guardada correctamente.",
             "Aceptar");
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    // ELIMINAR: primero se pide confirmación, luego se borra y se regresa al listado
+    private async void OnEliminarClicked(object? sender, EventArgs e)
+    {
+        bool confirmar = await DisplayAlertAsync(
+            "Eliminar persona",
+            $"¿Seguro que deseas eliminar a \"{viewModel.NombreRegistro}\"? Esta acción no se puede deshacer.",
+            "Eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        var resultado = viewModel.Eliminar();
+
+        if (!resultado.Exito)
+        {
+            await DisplayAlertAsync(
+                "No se pudo eliminar",
+                resultado.Mensaje,
+                "Aceptar");
+
+            return;
+        }
 
         await Shell.Current.GoToAsync("..");
     }

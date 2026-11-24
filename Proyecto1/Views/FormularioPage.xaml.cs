@@ -33,8 +33,10 @@ public partial class FormularioPage : ContentPage
         object? sender, string nombre)
     {
         await DisplayAlertAsync(
-            "Objeto agregado",
-            $"{nombre} fue guardado correctamente.",
+            viewModel.EsEdicion ? "Objeto actualizado" : "Objeto agregado",
+            viewModel.EsEdicion
+                ? $"{nombre} fue actualizado correctamente."
+                : $"{nombre} fue guardado correctamente.",
             "Aceptar");
 
         await Shell.Current.GoToAsync("..");
@@ -48,6 +50,33 @@ public partial class FormularioPage : ContentPage
             "Aviso",
             mensaje,
             "Aceptar");
+    }
+
+    // ELIMINAR: primero se pide confirmación, luego se borra y se regresa al listado
+    private async void OnEliminarClicked(object? sender, EventArgs e)
+    {
+        bool confirmar = await DisplayAlertAsync(
+            "Eliminar objeto",
+            $"¿Seguro que deseas eliminar \"{viewModel.NombreRegistro}\"? Esta acción no se puede deshacer.",
+            "Eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        var resultado = viewModel.Eliminar();
+
+        if (!resultado.Exito)
+        {
+            await DisplayAlertAsync(
+                "No se pudo eliminar",
+                resultado.Mensaje,
+                "Aceptar");
+
+            return;
+        }
+
+        await Shell.Current.GoToAsync("..");
     }
 
     protected override void OnDisappearing()

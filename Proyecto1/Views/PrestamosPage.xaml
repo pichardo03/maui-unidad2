@@ -16,7 +16,7 @@
                    FontSize="26"
                    FontAttributes="Bold"
                    TextColor="{StaticResource ColorTexto}" />
-            <Label Text="Objetos que has prestado"
+            <Label Text="Toca un préstamo para editarlo"
                    FontSize="14"
                    TextColor="{StaticResource ColorTextoSuave}" />
         </VerticalStackLayout>
@@ -47,32 +47,47 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Prestamo">
                     <Border Style="{StaticResource Tarjeta}">
-                        <Grid ColumnDefinitions="50,*" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="10">
 
-                            <Label Grid.Column="0"
-                                   Text="📦"
-                                   FontSize="35"
-                                   VerticalOptions="Start" />
+                            <!-- Tocar la información abre el formulario en modo edición -->
+                            <Grid ColumnDefinitions="50,*"
+                                  ColumnSpacing="12"
+                                  BackgroundColor="Transparent">
 
-                            <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                <Label Text="{Binding NombreObjeto}"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource ColorTexto}" />
-                                <Label Text="{Binding CantidadTexto}"
-                                       FontSize="14"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource ColorTexto}" />
-                                <Label Text="{Binding NombrePersona}"
-                                       FontSize="14"
-                                       TextColor="{StaticResource ColorTextoSuave}" />
-                                <Label Text="{Binding Fechas}"
-                                       FontSize="13"
-                                       TextColor="{StaticResource ColorTextoSuave}" />
-                                <Label Text="{Binding EstadoActual}"
-                                       FontSize="13"
-                                       FontAttributes="Bold"
-                                       TextColor="{Binding ColorEstado}" />
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnPrestamoTapped" />
+                                </Grid.GestureRecognizers>
+
+                                <Label Grid.Column="0"
+                                       Text="📦"
+                                       FontSize="35"
+                                       VerticalOptions="Start" />
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{Binding NombreObjeto}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource ColorTexto}" />
+                                    <Label Text="{Binding CantidadTexto}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource ColorTexto}" />
+                                    <Label Text="{Binding NombrePersona}"
+                                           FontSize="14"
+                                           TextColor="{StaticResource ColorTextoSuave}" />
+                                    <Label Text="{Binding Fechas}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource ColorTextoSuave}" />
+                                    <Label Text="{Binding EstadoActual}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding ColorEstado}" />
+                                </VerticalStackLayout>
+
+                            </Grid>
+
+                            <!-- BOTONES (fuera del área que se toca para editar) -->
+                            <HorizontalStackLayout Spacing="10" Margin="62,0,0,0">
 
                                 <!-- DEVOLVER: se oculta cuando el préstamo ya fue devuelto -->
                                 <Button Text="↩ Devolver"
@@ -87,9 +102,24 @@
                                         </DataTrigger>
                                     </Button.Triggers>
                                 </Button>
-                            </VerticalStackLayout>
 
-                        </Grid>
+                                <!-- ELIMINAR (pequeño, directo desde la lista) -->
+                                <Button Text="🗑"
+                                        FontSize="16"
+                                        Padding="0"
+                                        WidthRequest="40"
+                                        HeightRequest="40"
+                                        MinimumWidthRequest="40"
+                                        MinimumHeightRequest="40"
+                                        CornerRadius="10"
+                                        BackgroundColor="#DC2626"
+                                        TextColor="White"
+                                        SemanticProperties.Description="Eliminar"
+                                        Clicked="OnEliminarClicked" />
+
+                            </HorizontalStackLayout>
+
+                        </VerticalStackLayout>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
