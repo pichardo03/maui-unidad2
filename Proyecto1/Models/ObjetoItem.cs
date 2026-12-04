@@ -1,3 +1,6 @@
+
+using SQLite;
+
 namespace Proyecto1.Models;
 
 public enum EstadoInventario
@@ -7,22 +10,33 @@ public enum EstadoInventario
     Agotado
 }
 
+[Table("Objetos")]
 public class ObjetoItem
 {
-    // Identificador único para relacionar préstamos con este objeto
+    // Identificador único del objeto
+    [PrimaryKey]
     public Guid Id { get; set; } = Guid.NewGuid();
 
+    // Información del objeto
+    [Unique]
+    [NotNull]
     public string Nombre { get; set; } = "";
+
     public string Descripcion { get; set; } = "";
+
     public string? RutaImagen { get; set; }
 
-    // Inventario
+    // Inventario almacenado en SQLite
     public int CantidadTotal { get; set; }
+
     public int CantidadDisponible { get; set; }
 
-    // Calculadas (no se guardan, se derivan de las anteriores)
-    public int CantidadPrestada => CantidadTotal - CantidadDisponible;
+    // Propiedades calculadas
+    [Ignore]
+    public int CantidadPrestada =>
+        CantidadTotal - CantidadDisponible;
 
+    [Ignore]
     public EstadoInventario Estado
     {
         get
@@ -30,14 +44,18 @@ public class ObjetoItem
             if (CantidadDisponible <= 0)
                 return EstadoInventario.Agotado;
 
-            // "Pocas unidades" = queda el 25 % o menos del total (mínimo 1 unidad)
-            int umbral = Math.Max(1, (int)Math.Ceiling(CantidadTotal * 0.25));
+            int umbral = Math.Max(
+                1,
+                (int)Math.Ceiling(CantidadTotal * 0.25)
+            );
+
             return CantidadDisponible <= umbral
                 ? EstadoInventario.PocasUnidades
                 : EstadoInventario.Disponible;
         }
     }
 
+    [Ignore]
     public string EstadoTexto => Estado switch
     {
         EstadoInventario.Agotado => "Agotado",
@@ -45,11 +63,23 @@ public class ObjetoItem
         _ => "Disponible"
     };
 
-    public bool EstaAgotado => Estado == EstadoInventario.Agotado;
-    public bool TienePocasUnidades => Estado == EstadoInventario.PocasUnidades;
-    public bool HayDisponibles => CantidadDisponible > 0;
+    [Ignore]
+    public bool EstaAgotado =>
+        Estado == EstadoInventario.Agotado;
 
-    // Imagen (existente, sin cambios)
-    public bool TieneImagen => !string.IsNullOrEmpty(RutaImagen);
+    [Ignore]
+    public bool TienePocasUnidades =>
+        Estado == EstadoInventario.PocasUnidades;
+
+    [Ignore]
+    public bool HayDisponibles =>
+        CantidadDisponible > 0;
+
+    // Propiedades de imagen
+    [Ignore]
+    public bool TieneImagen =>
+        !string.IsNullOrEmpty(RutaImagen);
+
+    [Ignore]
     public bool SinImagen => !TieneImagen;
 }

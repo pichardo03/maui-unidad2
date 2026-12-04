@@ -1,13 +1,21 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Proyecto1.Models;
 using Proyecto1.Services;
+using SQLite;
 
 namespace Proyecto1.ViewModels;
 
-public partial class FormularioViewModel : ObservableObject, IQueryAttributable
+public partial class FormularioViewModel :
+    ObservableObject, IQueryAttributable
 {
-    // MODO DEL FORMULARIO: crear (false) o editar uno existente (true)
+    private readonly DatabaseService _database =
+        DatabaseService.Instancia;
+
+    // ==========================================
+    // MODO CREACIÓN O EDICIÓN
+    // ==========================================
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Titulo))]
@@ -15,26 +23,45 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
     [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
     private bool esEdicion;
 
-    // Objeto que se está editando (null cuando se crea uno nuevo)
     private ObjetoItem? objetoEditando;
 
-    // Textos que cambian según el modo
-    public string Titulo => EsEdicion ? "Editar objeto" : "Nuevo objeto";
+    public string Titulo =>
+        EsEdicion ? "Editar objeto" : "Nuevo objeto";
 
     public string Subtitulo => EsEdicion
         ? "Modifica la información del objeto"
         : "Agrega la información del objeto";
 
-    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar objeto";
+    public string TextoBotonGuardar => EsEdicion
+        ? "Guardar cambios"
+        : "Guardar objeto";
 
-    // Nombre guardado (no el que se esté escribiendo), para el mensaje de confirmar
-    public string NombreRegistro => objetoEditando?.Nombre ?? "";
+    public string NombreRegistro =>
+        objetoEditando?.Nombre ?? "";
 
-    // Shell llama a este método cuando la lista navega aquí pasando un objeto
-    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    // ==========================================
+    // ESTADO DE CARGA
+    // ==========================================
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeGuardar))]
+    [NotifyCanExecuteChangedFor(nameof(GuardarObjetoCommand))]
+    private bool estaGuardando;
+
+    public bool PuedeGuardar => !EstaGuardando;
+
+    // ==========================================
+    // RECIBIR OBJETO PARA EDITAR
+    // ==========================================
+
+    public void ApplyQueryAttributes(
+        IDictionary<string, object> query)
     {
-        if (query.TryGetValue("Objeto", out var valor) && valor is ObjetoItem objeto)
+        if (query.TryGetValue("Objeto", out var valor)
+            && valor is ObjetoItem objeto)
+        {
             CargarObjeto(objeto);
+        }
     }
 
     private void CargarObjeto(ObjetoItem objeto)
@@ -46,25 +73,68 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
         Cantidad = objeto.CantidadTotal.ToString();
         RutaImagen = objeto.RutaImagen;
 
-        if (!string.IsNullOrEmpty(objeto.RutaImagen))
+        ImagenSeleccionada = null;
+        TieneImagen = false;
+
+        if (!string.IsNullOrWhiteSpace(objeto.RutaImagen)
+            && File.Exists(objeto.RutaImagen))
         {
-            ImagenSeleccionada = ImageSource.FromFile(objeto.RutaImagen);
+            ImagenSeleccionada =
+                ImageSource.FromFile(objeto.RutaImagen);
+
             TieneImagen = true;
         }
 
         EsEdicion = true;
+
+        LimpiarErrores();
     }
 
-    // Elimina el objeto que se está editando (la página ya pidió confirmación)
-    public ResultadoOperacion Eliminar()
+    // ==========================================
+    // ELIMINAR OBJETO
+    // ==========================================
+
+    public async Task<ResultadoOperacion> EliminarAsync()
     {
         if (objetoEditando == null)
-            return ResultadoOperacion.Error("No hay ningún objeto para eliminar.");
+        {
+            return ResultadoOperacion.Error(
+                "No hay ningún objeto para eliminar.");
+        }
 
-        return InventarioService.EliminarObjeto(objetoEditando);
+        if (EstaGuardando)
+        {
+            return ResultadoOperacion.Error(
+                "Hay una operación en curso.");
+        }
+
+        EstaGuardando = true;
+
+        try
+        {
+            await _database.EliminarObjetoAsync(
+                objetoEditando.Id);
+
+            return ResultadoOperacionCorrecta();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ResultadoOperacion.Error(ex.Message);
+        }
+        catch (Exception)
+        {
+            return ResultadoOperacion.Error(
+                "No se pudo eliminar el objeto.");
+        }
+        finally
+        {
+            EstaGuardando = false;
+        }
     }
 
+    // ==========================================
     // CAMPOS DEL FORMULARIO
+    // ==========================================
 
     [ObservableProperty]
     private string nombreObjeto = "";
@@ -72,14 +142,15 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private string descripcionObjeto = "";
 
-    // Se usa texto (no int) para poder detectar vacío, decimales y letras
     [ObservableProperty]
     private string cantidad = "";
 
     [ObservableProperty]
     private string? rutaImagen;
 
+    // ==========================================
     // IMAGEN Y VISTA PREVIA
+    // ==========================================
 
     [ObservableProperty]
     private ImageSource? imagenSeleccionada;
@@ -87,7 +158,9 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private bool tieneImagen;
 
-    // MENSAJES INLINE
+    // ==========================================
+    // ERRORES INLINE
+    // ==========================================
 
     [ObservableProperty]
     private string errorNombre = "";
@@ -101,38 +174,55 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private string errorImagen = "";
 
+    // ==========================================
     // EVENTOS PARA NOTIFICAR A LA VISTA
+    // ==========================================
 
     public event EventHandler<string>? ObjetoGuardado;
+
     public event EventHandler<string>? AvisoSolicitado;
 
-    // Al escribir en Cantidad, se quita el error anterior
-    partial void OnCantidadChanged(string value)
+    // ==========================================
+    // LIMPIAR ERRORES AL ESCRIBIR
+    // ==========================================
+
+    partial void OnNombreObjetoChanged(string value)
     {
-        if (!string.IsNullOrEmpty(ErrorCantidad))
-            ErrorCantidad = "";
+        ErrorNombre = "";
     }
 
-    // VALIDAR TODOS LOS CAMPOS
+    partial void OnDescripcionObjetoChanged(string value)
+    {
+        ErrorDescripcion = "";
+    }
+
+    partial void OnCantidadChanged(string value)
+    {
+        ErrorCantidad = "";
+    }
+
+    // ==========================================
+    // VALIDACIONES
+    // ==========================================
 
     private bool Validar()
     {
-        ErrorNombre = "";
-        ErrorDescripcion = "";
-        ErrorCantidad = "";
-        ErrorImagen = "";
+        LimpiarErrores();
 
         bool esValido = true;
 
         if (string.IsNullOrWhiteSpace(NombreObjeto))
         {
-            ErrorNombre = "Debes escribir el nombre del objeto.";
+            ErrorNombre =
+                "Debes escribir el nombre del objeto.";
+
             esValido = false;
         }
         else if (NombreObjeto.Trim().Length < 3)
         {
             ErrorNombre =
                 "El nombre debe tener al menos 3 caracteres.";
+
             esValido = false;
         }
 
@@ -140,43 +230,62 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
         {
             ErrorDescripcion =
                 "Debes escribir una descripción del objeto.";
+
             esValido = false;
         }
         else if (DescripcionObjeto.Trim().Length < 10)
         {
             ErrorDescripcion =
                 "La descripción debe tener al menos 10 caracteres.";
+
             esValido = false;
         }
 
-        // La cantidad se valida en el servicio de inventario
-        string? errorCant =
-            InventarioService.ValidarCantidadObjeto(Cantidad);
-
-        if (errorCant != null)
+        if (string.IsNullOrWhiteSpace(Cantidad))
         {
-            ErrorCantidad = errorCant;
+            ErrorCantidad =
+                "Debes escribir la cantidad.";
+
+            esValido = false;
+        }
+        else if (!int.TryParse(Cantidad.Trim(), out int unidades))
+        {
+            ErrorCantidad =
+                "La cantidad debe ser un número entero.";
+
+            esValido = false;
+        }
+        else if (unidades <= 0)
+        {
+            ErrorCantidad =
+                "La cantidad debe ser mayor que cero.";
+
             esValido = false;
         }
 
-        // La fotografía es opcional.
-        // Por eso no mostramos error cuando no hay imagen.
+        // La fotografía continúa siendo opcional.
 
         return esValido;
     }
 
+    // ==========================================
     // TOMAR FOTO
+    // ==========================================
 
     [RelayCommand]
     private async Task TomarFotoAsync()
     {
+        if (EstaGuardando)
+            return;
+
         try
         {
             if (!MediaPicker.Default.IsCaptureSupported)
             {
                 AvisoSolicitado?.Invoke(
                     this,
-                    "La cámara no está disponible en este dispositivo.");
+                    "La cámara no está disponible " +
+                    "en este dispositivo.");
 
                 return;
             }
@@ -197,11 +306,16 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
         }
     }
 
-    // SELECCIONAR IMAGEN DE LA GALERÍA
+    // ==========================================
+    // SELECCIONAR IMAGEN
+    // ==========================================
 
     [RelayCommand]
     private async Task AbrirGaleriaAsync()
     {
+        if (EstaGuardando)
+            return;
+
         try
         {
             var fotos =
@@ -218,16 +332,25 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
         {
             AvisoSolicitado?.Invoke(
                 this,
-                "No se pudo seleccionar la imagen: " + ex.Message);
+                "No se pudo seleccionar la imagen: " +
+                ex.Message);
         }
     }
 
-    // COPIAR LA IMAGEN AL ALMACENAMIENTO DE LA APP
+    // ==========================================
+    // GUARDAR IMAGEN EN EL DISPOSITIVO
+    // ==========================================
 
     private async Task CargarImagenAsync(FileResult foto)
     {
-        string destino = Path.Combine(
+        string carpeta = Path.Combine(
             FileSystem.AppDataDirectory,
+            "ImagenesObjetos");
+
+        Directory.CreateDirectory(carpeta);
+
+        string destino = Path.Combine(
+            carpeta,
             Guid.NewGuid().ToString("N") +
             Path.GetExtension(foto.FileName));
 
@@ -239,75 +362,155 @@ public partial class FormularioViewModel : ObservableObject, IQueryAttributable
 
         RutaImagen = destino;
 
-        ImagenSeleccionada = ImageSource.FromFile(destino);
+        ImagenSeleccionada =
+            ImageSource.FromFile(destino);
 
         TieneImagen = true;
         ErrorImagen = "";
     }
 
-    // GUARDAR OBJETO
+    // ==========================================
+    // GUARDAR OBJETO EN SQLITE
+    // ==========================================
 
-    [RelayCommand]
-    private void GuardarObjeto()
+    [RelayCommand(CanExecute = nameof(PuedeGuardar))]
+    private async Task GuardarObjetoAsync()
     {
+        if (EstaGuardando)
+            return;
+
         if (!Validar())
             return;
 
+        EstaGuardando = true;
+
         string nombre = NombreObjeto.Trim();
 
-        // MODO EDICIÓN: se actualiza el objeto existente en vez de crear uno nuevo
-        if (EsEdicion && objetoEditando != null)
+        try
         {
-            var edicion = InventarioService.ActualizarObjeto(
-                objetoEditando,
-                nombre,
-                DescripcionObjeto.Trim(),
-                int.Parse(Cantidad.Trim()),
-                RutaImagen);
+            await _database.InicializarAsync();
 
-            if (!edicion.Exito)
+            // Verificar nombres duplicados.
+            // Ignora mayúsculas y minúsculas.
+
+            var objetos =
+                await _database.ObtenerObjetosAsync();
+
+            bool nombreDuplicado = objetos.Any(x =>
+                string.Equals(
+                    x.Nombre.Trim(),
+                    nombre,
+                    StringComparison.OrdinalIgnoreCase)
+                && x.Id != objetoEditando?.Id);
+
+            if (nombreDuplicado)
             {
-                ErrorCantidad = edicion.Mensaje;
+                ErrorNombre =
+                    "Ya existe un objeto con este nombre.";
+
                 return;
             }
 
+            // Crear un objeto independiente para evitar
+            // modificar el registro original si falla SQLite.
+
+            var objeto = new ObjetoItem
+            {
+                Id = objetoEditando?.Id ?? Guid.NewGuid(),
+
+                Nombre = nombre,
+
+                Descripcion = DescripcionObjeto.Trim(),
+
+                CantidadTotal = int.Parse(Cantidad.Trim()),
+
+                CantidadDisponible =
+                    objetoEditando?.CantidadDisponible ?? 0,
+
+                RutaImagen = RutaImagen
+            };
+
+            // DatabaseService controla automáticamente
+            // las cantidades disponibles y prestadas.
+
+            await _database.GuardarObjetoAsync(objeto);
+
+            if (EsEdicion)
+            {
+                objetoEditando = objeto;
+            }
+            else
+            {
+                LimpiarFormulario();
+            }
+
             ObjetoGuardado?.Invoke(this, nombre);
-            return;
         }
-
-        var nuevo = new ObjetoItem
+        catch (SQLiteException ex)
+            when (ex.Result == SQLite3.Result.Constraint)
         {
-            Nombre = nombre,
-            Descripcion = DescripcionObjeto.Trim(),
-            CantidadTotal = int.Parse(Cantidad.Trim()),
-            RutaImagen = RutaImagen
-        };
-
-        // El servicio deja todo el stock como disponible y lo agrega a la lista
-        var resultado = InventarioService.RegistrarObjeto(nuevo);
-
-        if (!resultado.Exito)
-        {
-            ErrorCantidad = resultado.Mensaje;
-            return;
+            ErrorNombre =
+                "Ya existe un objeto con este nombre " +
+                "o los datos no cumplen las restricciones.";
         }
+        catch (InvalidOperationException ex)
+        {
+            ErrorCantidad = ex.Message;
+        }
+        catch (Exception)
+        {
+            AvisoSolicitado?.Invoke(
+                this,
+                "No se pudo guardar el objeto. " +
+                "Inténtalo nuevamente.");
+        }
+        finally
+        {
+            EstaGuardando = false;
+        }
+    }
 
-        // LIMPIAR EL FORMULARIO
+    // ==========================================
+    // LIMPIAR FORMULARIO
+    // ==========================================
+
+    public void LimpiarFormulario()
+    {
+        objetoEditando = null;
+
+        EsEdicion = false;
 
         NombreObjeto = "";
         DescripcionObjeto = "";
         Cantidad = "";
         RutaImagen = null;
+
         ImagenSeleccionada = null;
         TieneImagen = false;
 
+        LimpiarErrores();
+    }
+
+    private void LimpiarErrores()
+    {
         ErrorNombre = "";
         ErrorDescripcion = "";
         ErrorCantidad = "";
         ErrorImagen = "";
-
-        // NOTIFICAR GUARDADO EXITOSO
-
-        ObjetoGuardado?.Invoke(this, nombre);
     }
+
+    // ==========================================
+    // COMPATIBILIDAD TEMPORAL
+    // ==========================================
+
+    private ResultadoOperacion ResultadoOperacionCorrecta()
+    {
+        return ResultadoOperacion.Ok(
+            "Objeto eliminado correctamente.");
+    }
+
+    // Método temporal para mantener la compatibilidad
+    // con la página anterior hasta actualizarla.
+
+
 }

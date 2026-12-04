@@ -7,6 +7,8 @@ public partial class FormularioPage : ContentPage
 {
     private readonly FormularioViewModel viewModel;
 
+    private bool eliminando = false;
+
     public FormularioPage()
     {
         InitializeComponent();
@@ -16,6 +18,10 @@ public partial class FormularioPage : ContentPage
 
         BindingContext = viewModel;
     }
+
+    // ==========================================
+    // AL MOSTRAR LA PANTALLA
+    // ==========================================
 
     protected override void OnAppearing()
     {
@@ -28,21 +34,33 @@ public partial class FormularioPage : ContentPage
         viewModel.AvisoSolicitado += OnAvisoSolicitado;
     }
 
+    // ==========================================
     // CONFIRMACIÓN DE GUARDADO
+    // ==========================================
+
     private async void OnObjetoGuardado(
         object? sender, string nombre)
     {
+        bool esEdicion = viewModel.EsEdicion;
+
         await DisplayAlertAsync(
-            viewModel.EsEdicion ? "Objeto actualizado" : "Objeto agregado",
-            viewModel.EsEdicion
+            esEdicion
+                ? "Objeto actualizado"
+                : "Objeto agregado",
+
+            esEdicion
                 ? $"{nombre} fue actualizado correctamente."
                 : $"{nombre} fue guardado correctamente.",
+
             "Aceptar");
 
         await Shell.Current.GoToAsync("..");
     }
 
-    // AVISOS DE CÁMARA O GALERÍA
+    // ==========================================
+    // AVISOS DE CÁMARA, GALERÍA Y SQLITE
+    // ==========================================
+
     private async void OnAvisoSolicitado(
         object? sender, string mensaje)
     {
@@ -52,32 +70,75 @@ public partial class FormularioPage : ContentPage
             "Aceptar");
     }
 
-    // ELIMINAR: primero se pide confirmación, luego se borra y se regresa al listado
-    private async void OnEliminarClicked(object? sender, EventArgs e)
-    {
-        bool confirmar = await DisplayAlertAsync(
-            "Eliminar objeto",
-            $"¿Seguro que deseas eliminar \"{viewModel.NombreRegistro}\"? Esta acción no se puede deshacer.",
-            "Eliminar",
-            "Cancelar");
+    // ==========================================
+    // ELIMINAR OBJETO DE SQLITE
+    // ==========================================
 
-        if (!confirmar)
+    private async void OnEliminarClicked(
+        object? sender, EventArgs e)
+    {
+        if (eliminando || viewModel.EstaGuardando)
             return;
 
-        var resultado = viewModel.Eliminar();
+        eliminando = true;
 
-        if (!resultado.Exito)
+        try
         {
+            bool confirmar = await DisplayAlertAsync(
+                "Eliminar objeto",
+
+                $"¿Seguro que deseas eliminar " +
+                $"\"{viewModel.NombreRegistro}\"? " +
+                "Esta acción no se puede deshacer.",
+
+                "Eliminar",
+                "Cancelar");
+
+            if (!confirmar)
+                return;
+
+            // ELIMINACIÓN ASÍNCRONA EN SQLITE
+
+            var resultado =
+                await viewModel.EliminarAsync();
+
+            if (!resultado.Exito)
+            {
+                await DisplayAlertAsync(
+                    "No se pudo eliminar",
+                    resultado.Mensaje,
+                    "Aceptar");
+
+                return;
+            }
+
+            // CONFIRMAR ELIMINACIÓN
+
             await DisplayAlertAsync(
-                "No se pudo eliminar",
-                resultado.Mensaje,
+                "Objeto eliminado",
+                "El objeto fue eliminado correctamente.",
                 "Aceptar");
 
-            return;
-        }
+            // REGRESAR AL LISTADO
 
-        await Shell.Current.GoToAsync("..");
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync(
+                "Error",
+                "Ocurrió un error durante la operación.",
+                "Aceptar");
+        }
+        finally
+        {
+            eliminando = false;
+        }
     }
+
+    // ==========================================
+    // AL SALIR DE LA PANTALLA
+    // ==========================================
 
     protected override void OnDisappearing()
     {

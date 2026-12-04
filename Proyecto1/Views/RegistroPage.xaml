@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Proyecto1.ViewModels"
+    x:Class="Proyecto1.Views.RegistroPage"
+    x:DataType="vm:RegistroViewModel"
+    Title="Crear cuenta"
+    Shell.NavBarIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
+    BackgroundColor="{StaticResource ColorFondo}">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="24"
+                             Spacing="20"
+                             VerticalOptions="Center">
+
+            <!-- LOGO -->
+            <Border x:Name="LogoBorder"
+                    HeightRequest="80"
+                    WidthRequest="80"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#2563EB"
+                    StrokeThickness="0">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="26" />
+                </Border.StrokeShape>
+
+                <Label Text="👤"
+                       FontSize="38"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+
+            </Border>
+
+            <!-- TÍTULOS -->
+            <VerticalStackLayout x:Name="TituloStack"
+                                 Spacing="5">
+
+                <Label Text="Crear cuenta"
+                       Style="{StaticResource TituloLabel}"
+                       HorizontalOptions="Center" />
+
+                <Label Text="Completa tus datos para registrarte"
+                       Style="{StaticResource SubtituloLabel}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+
+            </VerticalStackLayout>
+
+            <!-- FORMULARIO -->
+            <Border x:Name="TarjetaRegistro"
+                    Style="{StaticResource Tarjeta}"
+                    Padding="20">
+
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- NOMBRE COMPLETO -->
+                    <Label Text="Nombre completo"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding HayErrorNombre}"
+                                         Value="True">
+                                <Setter Property="Stroke"
+                                        Value="#DC2626" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="32,*">
+
+                            <Label Text="👤"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   Text="{Binding NombreCompleto}"
+                                   Placeholder="Escribe tu nombre"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <Label Text="{Binding ErrorNombre}"
+                           IsVisible="{Binding HayErrorNombre}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- USUARIO -->
+                    <Label Text="Nombre de usuario"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding HayErrorUsuario}"
+                                         Value="True">
+                                <Setter Property="Stroke"
+                                        Value="#DC2626" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="32,*">
+
+                            <Label Text="🪪"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   Text="{Binding NombreUsuario}"
+                                   Placeholder="Elige un usuario"
+                                   IsSpellCheckEnabled="False"
+                                   IsTextPredictionEnabled="False"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <Label Text="{Binding ErrorUsuario}"
+                           IsVisible="{Binding HayErrorUsuario}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- CORREO -->
+                    <Label Text="Correo electrónico"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding HayErrorCorreo}"
+                                         Value="True">
+                                <Setter Property="Stroke"
+                                        Value="#DC2626" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="32,*">
+
+                            <Label Text="✉️"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   Text="{Binding Correo}"
+                                   Placeholder="correo@ejemplo.com"
+                                   Keyboard="Email"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <Label Text="{Binding ErrorCorreo}"
+                           IsVisible="{Binding HayErrorCorreo}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- CONTRASEÑA -->
+                    <Label Text="Contraseña"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding HayErrorClave}"
+                                         Value="True">
+                                <Setter Property="Stroke"
+                                        Value="#DC2626" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="32,*,44">
+
+                            <Label Text="🔒"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   Text="{Binding Clave}"
+                                   IsPassword="{Binding OcultarClave}"
+                                   Placeholder="Mínimo 8 caracteres"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent" />
+
+                            <Button Grid.Column="2"
+                                    Text="{Binding IconoClave}"
+                                    Command="{Binding MostrarClaveCommand}"
+                                    FontSize="18"
+                                    Padding="0"
+                                    BackgroundColor="Transparent" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <Label Text="{Binding ErrorClave}"
+                           IsVisible="{Binding HayErrorClave}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- CONFIRMAR CONTRASEÑA -->
+                    <Label Text="Confirmar contraseña"
+                           Style="{StaticResource EtiquetaCampo}" />
+
+                    <Border Stroke="#CBD5E1"
+                            StrokeThickness="1.5"
+                            Padding="12,0">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding HayErrorConfirmarClave}"
+                                         Value="True">
+                                <Setter Property="Stroke"
+                                        Value="#DC2626" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="32,*,44">
+
+                            <Label Text="🔐"
+                                   FontSize="18"
+                                   VerticalOptions="Center" />
+
+                            <Entry Grid.Column="1"
+                                   Text="{Binding ConfirmarClave}"
+                                   IsPassword="{Binding OcultarConfirmarClave}"
+                                   Placeholder="Repite tu contraseña"
+                                   Style="{StaticResource CampoEntry}"
+                                   BackgroundColor="Transparent" />
+
+                            <Button Grid.Column="2"
+                                    Text="{Binding IconoConfirmarClave}"
+                                    Command="{Binding MostrarConfirmarClaveCommand}"
+                                    FontSize="18"
+                                    Padding="0"
+                                    BackgroundColor="Transparent" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <Label Text="{Binding ErrorConfirmarClave}"
+                           IsVisible="{Binding HayErrorConfirmarClave}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           FontSize="12" />
+
+                    <!-- ERROR GENERAL -->
+                    <Label Text="{Binding ErrorGeneral}"
+                           IsVisible="{Binding HayErrorGeneral}"
+                           TextColor="{StaticResource ColorAtrasado}"
+                           HorizontalTextAlignment="Center"
+                           FontAttributes="Bold"
+                           FontSize="13" />
+
+                    <!-- BOTÓN REGISTRAR -->
+                    <Grid Margin="0,12,0,0">
+
+                        <Button Text="Crear cuenta"
+                                Style="{StaticResource BotonPrimario}"
+                                Command="{Binding RegistrarCommand}"
+                                IsEnabled="{Binding PuedeRegistrar}">
+
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button"
+                                             Binding="{Binding EstaCargando}"
+                                             Value="True">
+                                    <Setter Property="Text"
+                                            Value="" />
+                                </DataTrigger>
+                            </Button.Triggers>
+
+                        </Button>
+
+                        <ActivityIndicator
+                            IsRunning="{Binding EstaCargando}"
+                            IsVisible="{Binding EstaCargando}"
+                            Color="White"
+                            HeightRequest="24"
+                            WidthRequest="24"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            InputTransparent="True" />
+
+                    </Grid>
+
+                    <!-- VOLVER AL LOGIN -->
+                    <Label Text="¿Ya tienes una cuenta?"
+                           HorizontalOptions="Center"
+                           Style="{StaticResource SubtituloLabel}"
+                           Margin="0,10,0,0" />
+
+                    <Button Text="Iniciar sesión"
+                            Command="{Binding VolverCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#2563EB"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            Padding="0"
+                            HeightRequest="40" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

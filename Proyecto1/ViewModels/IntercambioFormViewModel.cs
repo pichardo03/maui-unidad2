@@ -3,67 +3,80 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Proyecto1.Models;
 using Proyecto1.Services;
+using SQLite;
 
 namespace Proyecto1.ViewModels;
 
-public partial class IntercambioFormViewModel : ObservableObject, IQueryAttributable
+public partial class IntercambioFormViewModel :
+    ObservableObject, IQueryAttributable
 {
-    // MODO DEL FORMULARIO: crear (false) o editar uno existente (true)
+    private readonly DatabaseService _database =
+        DatabaseService.Instancia;
+
+    private Intercambio? intercambioEditando;
+
+    // ==========================================
+    // MODO DEL FORMULARIO
+    // ==========================================
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Titulo))]
     [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
     private bool esEdicion;
 
-    // Intercambio que se está editando (null cuando se crea uno nuevo)
-    private Intercambio? intercambioEditando;
+    public string Titulo =>
+        EsEdicion
+            ? "Editar intercambio"
+            : "Nuevo intercambio";
 
-    public string Titulo => EsEdicion ? "Editar intercambio" : "Nuevo intercambio";
+    public string TextoBotonGuardar =>
+        EsEdicion
+            ? "Guardar cambios"
+            : "Guardar intercambio";
 
-    public string TextoBotonGuardar => EsEdicion ? "Guardar cambios" : "Guardar intercambio";
+    public string NombreRegistro =>
+        intercambioEditando == null
+            ? ""
+            : $"{intercambioEditando.NombreOfrecido} por " +
+              $"{intercambioEditando.ObjetoRecibido}";
 
-    // Resumen del intercambio guardado, para el mensaje de confirmar
-    public string NombreRegistro => intercambioEditando == null
-        ? ""
-        : $"{intercambioEditando.ObjetoOfrecido.Nombre} por {intercambioEditando.ObjetoRecibido}";
+    // ==========================================
+    // CONTROL DE OPERACIONES
+    // ==========================================
 
-    // Shell llama a este método cuando la lista navega aquí pasando un intercambio
-    public void ApplyQueryAttributes(IDictionary<string, object> query)
-    {
-        if (query.TryGetValue("Intercambio", out var valor) && valor is Intercambio intercambio)
-            CargarIntercambio(intercambio);
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeGuardar))]
+    [NotifyCanExecuteChangedFor(nameof(GuardarIntercambioCommand))]
+    private bool estaGuardando;
 
-    private void CargarIntercambio(Intercambio intercambio)
-    {
-        intercambioEditando = intercambio;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeGuardar))]
+    [NotifyCanExecuteChangedFor(nameof(GuardarIntercambioCommand))]
+    private bool estaCargando;
 
-        ObjetoSeleccionado = intercambio.ObjetoOfrecido;
-        ObjetoRecibido = intercambio.ObjetoRecibido;
-        PersonaSeleccionada = intercambio.Persona;
-        FechaIntercambio = intercambio.Fecha;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeGuardar))]
+    [NotifyCanExecuteChangedFor(nameof(GuardarIntercambioCommand))]
+    private bool datosCargados;
 
-        EsEdicion = true;
-    }
+    public bool PuedeGuardar =>
+        !EstaGuardando &&
+        !EstaCargando &&
+        DatosCargados;
 
-    // Elimina el intercambio que se está editando (la página ya pidió confirmación)
-    public ResultadoOperacion Eliminar()
-    {
-        if (intercambioEditando == null)
-            return ResultadoOperacion.Error("No hay ningún intercambio para eliminar.");
+    // ==========================================
+    // LISTAS DISPONIBLES DESDE SQLITE
+    // ==========================================
 
-        return InventarioService.EliminarIntercambio(intercambioEditando);
-    }
+    [ObservableProperty]
+    private List<ObjetoItem> objetosDisponibles = new();
 
-    // LISTAS DISPONIBLES
+    [ObservableProperty]
+    private List<Persona> personasDisponibles = new();
 
-    public IEnumerable<ObjetoItem> ObjetosDisponibles =>
-        DatosObjetos.Objetos;
-
-    public IEnumerable<Persona> PersonasDisponibles =>
-        DatosObjetos.Personas;
-
+    // ==========================================
     // CAMPOS DEL FORMULARIO
+    // ==========================================
 
     [ObservableProperty]
     private ObjetoItem? objetoSeleccionado;
@@ -77,7 +90,9 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
     [ObservableProperty]
     private DateTime fechaIntercambio = DateTime.Today;
 
+    // ==========================================
     // ERRORES INLINE
+    // ==========================================
 
     [ObservableProperty]
     private string errorObjeto = "";
@@ -91,7 +106,9 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
     [ObservableProperty]
     private string errorFecha = "";
 
-    // AVISO INFORMATIVO
+    // ==========================================
+    // AVISOS INFORMATIVOS
+    // ==========================================
 
     [ObservableProperty]
     private string aviso = "";
@@ -103,50 +120,182 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
 
     public event EventHandler<string>? IntercambioGuardado;
 
+    // ==========================================
+    // CONSTRUCTOR
+    // ==========================================
+
     public IntercambioFormViewModel()
     {
-        ActualizarDatos();
     }
 
-    // ACTUALIZAR OBJETOS Y PERSONAS
+    // ==========================================
+    // RECIBIR INTERCAMBIO PARA EDITAR
+    // ==========================================
 
-    public void ActualizarDatos()
+    public void ApplyQueryAttributes(
+        IDictionary<string, object> query)
     {
-        // En modo edición no se vuelven a notificar las listas: así los Picker
-        // conservan los datos cargados del registro.
-        if (!EsEdicion)
+        if (query.TryGetValue("Intercambio", out var valor) &&
+            valor is Intercambio intercambio)
         {
-            OnPropertyChanged(nameof(ObjetosDisponibles));
-            OnPropertyChanged(nameof(PersonasDisponibles));
+            CargarIntercambio(intercambio);
         }
+    }
 
-        if (DatosObjetos.Objetos.Count == 0 ||
-            DatosObjetos.Personas.Count == 0)
+    private void CargarIntercambio(
+        Intercambio intercambio)
+    {
+        intercambioEditando = intercambio;
+
+        EsEdicion = true;
+
+        ObjetoSeleccionado =
+            intercambio.ObjetoOfrecido;
+
+        ObjetoRecibido =
+            intercambio.ObjetoRecibido;
+
+        PersonaSeleccionada =
+            intercambio.Persona;
+
+        FechaIntercambio =
+            intercambio.Fecha;
+
+        OnPropertyChanged(nameof(NombreRegistro));
+
+        LimpiarErrores();
+    }
+
+    // ==========================================
+    // CARGAR OBJETOS Y PERSONAS DESDE SQLITE
+    // ==========================================
+
+    public async Task ActualizarDatosAsync()
+    {
+        if (EstaCargando || EstaGuardando)
+            return;
+
+        EstaCargando = true;
+        DatosCargados = false;
+
+        try
+        {
+            // INICIALIZAR BASE DE DATOS
+
+            await _database.InicializarAsync();
+
+            // CONSERVAR LAS SELECCIONES
+
+            Guid? objetoId =
+                ObjetoSeleccionado?.Id ??
+                intercambioEditando?.ObjetoOfrecidoId;
+
+            Guid? personaId =
+                PersonaSeleccionada?.Id ??
+                intercambioEditando?.PersonaId;
+
+            // OBTENER OBJETOS Y PERSONAS
+
+            var objetos =
+                await _database.ObtenerObjetosAsync();
+
+            var personas =
+                await _database.ObtenerPersonasAsync();
+
+            // ORDENAR ALFABÉTICAMENTE
+
+            ObjetosDisponibles = objetos
+                .OrderBy(x => x.Nombre)
+                .ToList();
+
+            PersonasDisponibles = personas
+                .OrderBy(x => x.Nombre)
+                .ToList();
+
+            // RECUPERAR SELECCIONES DE LOS PICKER
+
+            ObjetoSeleccionado =
+                ObjetosDisponibles.FirstOrDefault(
+                    x => x.Id == objetoId);
+
+            PersonaSeleccionada =
+                PersonasDisponibles.FirstOrDefault(
+                    x => x.Id == personaId);
+
+            // COMPROBAR DATOS DISPONIBLES
+
+            if (ObjetosDisponibles.Count == 0 ||
+                PersonasDisponibles.Count == 0)
+            {
+                Aviso =
+                    "Para crear un intercambio necesitas " +
+                    "tener al menos un objeto y una persona registrados.";
+
+                TieneAviso = true;
+            }
+            else
+            {
+                Aviso = "";
+                TieneAviso = false;
+            }
+
+            DatosCargados = true;
+        }
+        catch (Exception ex)
         {
             Aviso =
-                "Para crear un intercambio necesitas tener al menos un objeto y una persona registrados.";
+                "No se pudieron cargar los datos: " +
+                ex.Message;
 
             TieneAviso = true;
         }
-        else
+        finally
         {
-            Aviso = "";
-            TieneAviso = false;
+            EstaCargando = false;
         }
     }
 
-    // VALIDAR TODOS LOS CAMPOS
+
+
+    // ==========================================
+    // LIMPIAR ERRORES AL MODIFICAR LOS CAMPOS
+    // ==========================================
+
+    partial void OnObjetoSeleccionadoChanged(
+        ObjetoItem? value)
+    {
+        ErrorObjeto = "";
+    }
+
+    partial void OnObjetoRecibidoChanged(
+        string value)
+    {
+        ErrorObjetoRecibido = "";
+    }
+
+    partial void OnPersonaSeleccionadaChanged(
+        Persona? value)
+    {
+        ErrorPersona = "";
+    }
+
+    partial void OnFechaIntercambioChanged(
+        DateTime value)
+    {
+        ErrorFecha = "";
+    }
+
+    // ==========================================
+    // VALIDACIONES DEL FORMULARIO
+    // ==========================================
 
     private bool Validar()
     {
-        ErrorObjeto = "";
-        ErrorObjetoRecibido = "";
-        ErrorPersona = "";
-        ErrorFecha = "";
+        LimpiarErrores();
 
         bool esValido = true;
 
-        // OBJETO QUE ENTREGAS
+        // VALIDAR OBJETO QUE SE ENTREGA
 
         if (ObjetoSeleccionado == null)
         {
@@ -156,7 +305,7 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
             esValido = false;
         }
 
-        // OBJETO QUE RECIBES
+        // VALIDAR OBJETO QUE SE RECIBE
 
         if (string.IsNullOrWhiteSpace(ObjetoRecibido))
         {
@@ -173,7 +322,7 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
             esValido = false;
         }
 
-        // PERSONA
+        // VALIDAR PERSONA
 
         if (PersonaSeleccionada == null)
         {
@@ -183,7 +332,7 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
             esValido = false;
         }
 
-        // FECHA
+        // VALIDAR FECHA
 
         if (FechaIntercambio.Date > DateTime.Today)
         {
@@ -196,63 +345,174 @@ public partial class IntercambioFormViewModel : ObservableObject, IQueryAttribut
         return esValido;
     }
 
-    // COMANDO GUARDAR INTERCAMBIO
+    // ==========================================
+    // GUARDAR INTERCAMBIO EN SQLITE
+    // ==========================================
 
-    [RelayCommand]
-    private void GuardarIntercambio()
+    [RelayCommand(CanExecute = nameof(PuedeGuardar))]
+    private async Task GuardarIntercambioAsync()
     {
-        // MOSTRAR TODOS LOS ERRORES INLINE
-        if (!Validar())
+        if (!PuedeGuardar || !Validar())
             return;
 
-        var objeto = ObjetoSeleccionado!;
-        var persona = PersonaSeleccionada!;
-        string recibido = ObjetoRecibido.Trim();
+        EstaGuardando = true;
 
-        // MODO EDICIÓN: se actualiza el intercambio existente en vez de crear uno nuevo
-        if (EsEdicion && intercambioEditando != null)
+        string? mensaje = null;
+
+        try
         {
-            var edicion = InventarioService.ActualizarIntercambio(
-                intercambioEditando, objeto, recibido, persona, FechaIntercambio);
+            var objeto = ObjetoSeleccionado!;
+            var persona = PersonaSeleccionada!;
 
-            if (!edicion.Exito)
+            string recibido = ObjetoRecibido.Trim();
+
+            bool editando = EsEdicion;
+
+            // CREAR REGISTRO INDEPENDIENTE
+
+            var intercambio = new Intercambio
             {
-                ErrorObjetoRecibido = edicion.Mensaje;
-                return;
-            }
+                Id = intercambioEditando?.Id ??
+                     Guid.NewGuid(),
 
-            IntercambioGuardado?.Invoke(this,
-                $"{objeto.Nombre} por {recibido}, con {persona.Nombre}.");
-            return;
+                ObjetoOfrecidoId = objeto.Id,
+                PersonaId = persona.Id,
+
+                ObjetoOfrecido = objeto,
+                ObjetoRecibido = recibido,
+                Persona = persona,
+
+                Fecha = FechaIntercambio.Date
+            };
+
+            // GUARDAR O ACTUALIZAR EN SQLITE
+
+            await _database.GuardarIntercambioAsync(
+                intercambio);
+
+            // PREPARAR MENSAJE DE CONFIRMACIÓN
+
+            mensaje =
+                $"{objeto.Nombre} por {recibido}, " +
+                $"con {persona.Nombre}.";
+
+            if (editando)
+            {
+                intercambioEditando = intercambio;
+
+                OnPropertyChanged(nameof(NombreRegistro));
+            }
+            else
+            {
+                LimpiarFormulario();
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorObjetoRecibido = ex.Message;
+        }
+        catch (SQLiteException ex)
+        {
+            ErrorObjetoRecibido =
+                "No se pudo guardar el intercambio en SQLite: " +
+                ex.Message;
+        }
+        catch (Exception ex)
+        {
+            ErrorObjetoRecibido =
+                "Ocurrió un error al guardar: " +
+                ex.Message;
+        }
+        finally
+        {
+            EstaGuardando = false;
         }
 
-        // GUARDAR INTERCAMBIO
+        // NOTIFICAR GUARDADO EXITOSO
 
-        DatosObjetos.Intercambios.Add(new Intercambio
+        if (mensaje != null)
         {
-            ObjetoOfrecido = objeto,
-            ObjetoRecibido = recibido,
-            Persona = persona,
-            Fecha = FechaIntercambio
-        });
+            IntercambioGuardado?.Invoke(
+                this, mensaje);
+        }
+    }
 
-        string mensaje =
-            $"{objeto.Nombre} por {recibido}, con {persona.Nombre}.";
+    // ==========================================
+    // ELIMINAR INTERCAMBIO DESDE SQLITE
+    // ==========================================
 
-        // LIMPIAR FORMULARIO
+    public async Task<ResultadoOperacion> EliminarAsync()
+    {
+        if (intercambioEditando == null)
+        {
+            return ResultadoOperacion.Error(
+                "No hay ningún intercambio para eliminar.");
+        }
+
+        if (EstaGuardando || EstaCargando)
+        {
+            return ResultadoOperacion.Error(
+                "Hay una operación en curso.");
+        }
+
+        EstaGuardando = true;
+
+        try
+        {
+            await _database.EliminarIntercambioAsync(
+                intercambioEditando.Id);
+
+            return ResultadoOperacion.Ok(
+                "Intercambio eliminado correctamente.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ResultadoOperacion.Error(
+                ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return ResultadoOperacion.Error(
+                "No se pudo eliminar el intercambio: " +
+                ex.Message);
+        }
+        finally
+        {
+            EstaGuardando = false;
+        }
+    }
+
+
+    // ==========================================
+    // LIMPIAR FORMULARIO
+    // ==========================================
+
+    public void LimpiarFormulario()
+    {
+        intercambioEditando = null;
+
+        EsEdicion = false;
 
         ObjetoSeleccionado = null;
         ObjetoRecibido = "";
         PersonaSeleccionada = null;
+
         FechaIntercambio = DateTime.Today;
 
+        OnPropertyChanged(nameof(NombreRegistro));
+
+        LimpiarErrores();
+    }
+
+    // ==========================================
+    // LIMPIAR ERRORES
+    // ==========================================
+
+    private void LimpiarErrores()
+    {
         ErrorObjeto = "";
         ErrorObjetoRecibido = "";
         ErrorPersona = "";
         ErrorFecha = "";
-
-        // NOTIFICAR GUARDADO EXITOSO
-
-        IntercambioGuardado?.Invoke(this, mensaje);
     }
 }
